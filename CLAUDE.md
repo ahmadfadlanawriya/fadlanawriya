@@ -98,8 +98,10 @@ broken while editing code, blind:
 ## Still open
 
 - Taktis is the only case study without a capture.
-- The CV PDF has never been supplied — the full one carries a phone number, so a
-  phone-free variant is needed before `public/cv.pdf` and `profile.md`'s `cv:` field exist.
+- The CV PDF (`public/Ahmad-Fadlan-Awriya-CV.pdf`) is a **phone-free variant**. Verified
+  before committing by decoding the text layer through its ToUnicode maps: no digit run of
+  six or more anywhere. Re-verify any replacement the same way — a black box drawn over a
+  number in a PDF leaves the text extractable underneath, and this repo is public.
 - `og:image` is omitted rather than pointed at a missing file. No `og.png` yet.
 - `fadlanawriya.id` is unbought; `astro.config.mjs` already declares it as `site`, which
   affects only canonical and absolute OG URLs.

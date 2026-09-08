@@ -4,8 +4,10 @@ headline: Senior Growth Manager. I find the constraint, then build the system th
 location: West Java, Indonesia
 email: ahmadfadlan.awriya@gmail.com
 linkedin: https://www.linkedin.com/in/ahmadfadlanawriya/
-# `cv` intentionally omitted until the phone-free PDF is supplied.
-# Its absence makes ContactActions render a visible "pending" marker.
+cv:
+  href: /Ahmad-Fadlan-Awriya-CV.pdf
+  updated: Sep 2026
+  sizeLabel: 112 KB
 draft: false
 ---
 
