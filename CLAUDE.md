@@ -95,13 +95,34 @@ broken while editing code, blind:
 - **The `<noscript>` GTM iframe is omitted deliberately.** It would fire the container for
   visitors with no JavaScript, who have no way to consent. Don't add it back.
 
+## Artifacts that are generated, not authored
+
+- **`public/og.png`** — the share card, rendered from `src/pages/og.astro` and captured at
+  1200x630. It is committed, so CI never needs Chrome. Regenerate after changing the
+  headline or adding a case study (the stops on the line are the shipped studies):
+
+  ```
+  npm run build && npm run preview       # note the port it reports
+  node .impeccable/tools/cdp.mjs '[{"url":"http://localhost:4321/og/","width":1200,"height":630,"out":"public/og.png"}]'
+  npm run build                          # second pass copies og.png into dist/
+  ```
+
+  **Capture from the preview server, never the dev server.** A stray `npm run dev` will
+  hold port 4321 and inject the Astro dev toolbar into the bottom of the card — it renders
+  and looks almost right. Assert `document.fonts.check('900 64px Overpass')` in the same
+  run: a Helvetica fallback would break the One Face Rule invisibly.
+
+  `/og` carries `<meta name="robots" content="noindex">` and is deliberately **not**
+  disallowed in `robots.txt` — a disallowed URL cannot be crawled, so the `noindex` would
+  never be read, and the page could still surface as a bare URL.
+
+- **`public/Ahmad-Fadlan-Awriya-CV.pdf`** — a **phone-free variant**. Verified before
+  committing by decoding the text layer through its ToUnicode maps: no digit run of six or
+  more anywhere. Re-verify any replacement the same way — a black box drawn over a number
+  in a PDF leaves the text extractable underneath, and this repo is public.
+
 ## Still open
 
 - Taktis is the only case study without a capture.
-- The CV PDF (`public/Ahmad-Fadlan-Awriya-CV.pdf`) is a **phone-free variant**. Verified
-  before committing by decoding the text layer through its ToUnicode maps: no digit run of
-  six or more anywhere. Re-verify any replacement the same way — a black box drawn over a
-  number in a PDF leaves the text extractable underneath, and this repo is public.
-- `og:image` is omitted rather than pointed at a missing file. No `og.png` yet.
 - `fadlanawriya.id` is unbought; `astro.config.mjs` already declares it as `site`, which
   affects only canonical and absolute OG URLs.

@@ -1,0 +1,154 @@
+---
+import { Font } from 'astro:assets';
+import { getProfile, getWork } from '../lib/content';
+import '../styles/global.css';
+
+/**
+ * The share card, rendered as a page and captured to public/og.png.
+ *
+ * Built as a route rather than drawn by hand so it cannot drift from the site: the name
+ * and headline come from the same profile entry the homepage reads, and the number of
+ * stops on the line is the number of shipped case studies. Edit the copy, re-run the
+ * capture, and the card follows.
+ *
+ * Regenerate:
+ *   npm run build && npm run preview &
+ *   node .impeccable/tools/cdp.mjs '[{"url":"http://localhost:4321/og/","width":1200,"height":630,"out":"public/og.png"}]'
+ *   npm run build
+ *
+ * BaseLayout is deliberately not used — it would bring the masthead, footer, analytics
+ * and consent banner onto a 1200x630 canvas that has room for none of them.
+ */
+const { data: profile } = await getProfile();
+const work = await getWork();
+
+// The middle stop is the interchange: the headline's own claim is that the constraint is
+// the point the line turns on. One junction, which is all the Scarce Red Rule allows.
+const interchange = Math.floor(work.length / 2);
+
+// Break the headline at its sentence boundary: role, then claim. Left to wrap naturally
+// it orphans the "I" of "Manager. I" at the end of a line, which is a poor look on the
+// one asset that gets seen before anyone has decided whether to click. Falls back to the
+// whole string if the headline ever stops being two sentences.
+const [role, ...rest] = profile.headline.split(/(?<=\.)\s+/);
+const claim = rest.join(' ');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{profile.name} — share card</title>
+    <meta name="robots" content="noindex" />
+    <Font cssVariable="--font-sans" preload />
+  </head>
+  <body>
+    <div class="card">
+      <div class="plate">
+        <p class="sign name">{profile.name}</p>
+
+        <h1><span>{role}</span>{claim && <span>{claim}</span>}</h1>
+
+        <div class="foot">
+          <ol class="line" aria-hidden="true">
+            {work.map((_, i) => <li class={i === interchange ? 'interchange' : ''} />)}
+          </ol>
+          <p class="sign domain">fadlanawriya.id</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  /*
+   * 1200x630 is the Open Graph spec, not a design decision — every scraper crops to it.
+   * It is the only literal here; everything else resolves from tokens. At exactly 1200px
+   * wide, --font-size-display clamps to its 4rem maximum, so the card carries the same
+   * display size the homepage does at its largest.
+   */
+  .card {
+    width: 1200px;
+    height: 630px;
+    background: var(--color-ground);
+    padding: var(--spacing-xl);
+    display: grid;
+  }
+
+  /* the station plate: the system's one raised surface, with its 4px route rule */
+  .plate {
+    background: var(--color-sheet);
+    border-block-start: var(--route-stroke) solid var(--color-route);
+    padding: var(--spacing-2xl);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-xl);
+  }
+
+  .name { font-size: var(--font-size-meta); }
+
+  h1 {
+    font-size: var(--font-size-display);
+    font-weight: 900;
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 span { display: block; }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xl);
+  }
+
+  /* the route: one stop per shipped case study, drawn on the same stroke as the site */
+  .line {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2xl);
+    position: relative;
+  }
+  .line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: calc(var(--tick-size) * -1.6);
+    top: 50%;
+    height: var(--route-stroke);
+    background: var(--color-route);
+    transform: translateY(-50%);
+  }
+  .line li {
+    position: relative;
+    width: var(--tick-size);
+    height: var(--tick-size);
+    border-radius: var(--radius-tick);
+    background: var(--color-sheet);
+    border: var(--route-stroke) solid var(--color-route);
+  }
+  .line li.interchange {
+    border-color: var(--color-interchange);
+    width: calc(var(--tick-size) * 1.3);
+    height: calc(var(--tick-size) * 1.3);
+  }
+  /* the terminus: the line ends here, the same bar the page uses */
+  .line::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--tick-size) * -1.6);
+    top: 50%;
+    width: var(--route-stroke);
+    height: calc(var(--tick-size) * 1.6);
+    background: var(--color-route);
+    transform: translateY(-50%);
+  }
+
+  .domain { font-size: var(--font-size-meta); white-space: nowrap; }
+</style>
