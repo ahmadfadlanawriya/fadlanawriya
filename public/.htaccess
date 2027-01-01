@@ -1,5 +1,8 @@
-# Protection headers, read by Hostinger's web server. Astro copies this file into dist/.
+# Protection headers and the missing-page screen, read by Hostinger's web server. Astro copies this file into dist/.
 # The preview server ignores it. CLAUDE.md says how to test a change.
+
+# Without this line Hostinger shows its own page for a missing address.
+ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
   # Always HTTPS, remembered by the browser for a year.
