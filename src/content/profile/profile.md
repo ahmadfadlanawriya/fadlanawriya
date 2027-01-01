@@ -1,6 +1,7 @@
 ---
 name: Fadlan Awriya
 headline: Senior Growth Manager. I find the constraint, then build the system that removes it.
+description: "Ahmad Fadlan Awriya is a Senior Growth Manager in Indonesia. Read case studies in fintech and proptech growth: acquisition, conversion and CRM systems."
 location: West Java, Indonesia
 email: ahmadfadlan.awriya@gmail.com
 linkedin: https://www.linkedin.com/in/ahmadfadlanawriya/

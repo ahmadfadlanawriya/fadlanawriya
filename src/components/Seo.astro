@@ -8,11 +8,11 @@ interface Props {
  * One share card serves every page. `ogImage` overrides it, so a per-case-study card can
  * be added later without touching anything here.
  *
- * The card is generated from src/pages/og.astro and committed as public/og.png; see
- * CLAUDE.md for the regeneration command. 1200x630 is the Open Graph spec — scrapers crop
- * to it, and declaring the dimensions lets them reserve the space before the image loads.
+ * The card is written by scripts/build-share-images.mjs from Fadlan's drawing. 1200x630 is
+ * the Open Graph spec — scrapers crop to it, and declaring the dimensions lets them reserve
+ * the space before the image loads. Scrapers cache by address, so a new card needs a new name.
  */
-const { title, description, ogImage = '/og.png' } = Astro.props;
+const { title, description, ogImage = '/share-card.jpg' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL(ogImage, Astro.site).href;
 ---
@@ -27,7 +27,7 @@ const image = new URL(ogImage, Astro.site).href;
 <meta property="og:image" content={image} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Fadlan Awriya — Senior Growth Manager. An illustrated city map with eight buildings, one for each stop in his career." />
+<meta property="og:image:alt" content="Line drawing of Fadlan Awriya waving, beside an architect's blueprint of a small city." />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
