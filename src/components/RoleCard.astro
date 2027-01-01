@@ -1,0 +1,155 @@
+---
+/**
+ * One stop on the career map as a CV card. A role with a case study shows two highlights and
+ * keeps the rest behind a toggle. The short roles show everything, except on a phone, where
+ * they fold down to their name, title and dates.
+ *
+ * Title and dates come from cv.yaml. Taktis is a business line inside Broom, so its words come
+ * from that role's `lines`.
+ */
+import type { JourneyStop } from '../data/journey';
+import { displayDomain, getCv } from '../lib/content';
+import Arrow from './Arrow.astro';
+
+interface Props { stop: JourneyStop }
+const { stop } = Astro.props;
+
+const ALWAYS_SHOWN = 2;
+
+const role = (await getCv()).data.roles.find((r) => r.key === stop.cvKey)!;
+const source = stop.line ? role.lines.find((l) => l.key === stop.id) : role;
+if (!source) throw new Error(`CV: cv.yaml has no line "${stop.id}" under "${stop.cvKey}".`);
+
+const [study, ...moreStudies] = stop.studies;
+const highlights = study ? source.bullets.slice(0, ALWAYS_SHOWN) : [];
+const rest = source.bullets.slice(highlights.length);
+---
+<li class="role">
+  <div class="top">
+    <span class="badge">{stop.number} &middot; {stop.short}</span>
+    {study && (
+      <a class="study" href={`/work/${study.id}`}>
+        Case Study<span class="visually-hidden">: {study.headline}</span> <Arrow />
+      </a>
+    )}
+  </div>
+  <h3>{stop.company}</h3>
+  <p class="meta">{role.title}&nbsp;&middot; <span>{stop.start} &ndash; {stop.end}</span>{role.location && <Fragment>&nbsp;&middot; <span>{role.location}</span></Fragment>}</p>
+
+  {
+    [highlights, rest].map((bullets, i) => {
+      const about = source.context && (
+        <p class="about">
+          {source.context}
+          {source.url && <Fragment>{' '}<a href={source.url} target="_blank" rel="noopener">{displayDomain(source.url)}</a></Fragment>}
+        </p>
+      );
+      // "**Lead-in** and the rest": the odd pieces are bold
+      const list = (
+        <ul>{bullets.map((b) => <li>{b.split('**').map((text, n) => (n % 2 ? <strong>{text}</strong> : text))}</li>)}</ul>
+      );
+      if (!bullets.length) return;
+      if (i === 0) return list;
+      return (
+        <details class:list={{ short: !study }}>
+          <summary>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /><path class="upright" d="M8 3v10" /></svg>
+            <span class="closed">Show full details</span><span class="opened">Hide full details</span>
+            <span class="visually-hidden">: {stop.company}</span>
+          </summary>
+          {about}
+          {list}
+        </details>
+      );
+    })
+  }
+
+  {moreStudies.map((s) => (
+    <p class="more">Second case study: <a href={`/work/${s.id}`}>{s.label ?? s.headline} <Arrow /></a></p>
+  ))}
+</li>
+
+<style>
+  .role {
+    min-width: 0;
+    padding: var(--spacing-lg);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-plate);
+    background: var(--color-ground);
+    font-size: var(--font-size-meta);
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); min-height: var(--segment-height); }
+  .badge { white-space: nowrap; font-family: var(--font-mono); font-size: var(--font-size-small); line-height: var(--line-height-snug); }
+  .study {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2xs);
+    height: var(--segment-height);
+    padding-inline: var(--spacing-md);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+  }
+  .study:hover { border-color: var(--color-route); background: var(--color-badge-ground); }
+  /* the pill is slim; its hit area is a full touch target */
+  .study::before { content: ''; position: absolute; inset: calc((var(--segment-height) - var(--touch-target)) / 2) 0; }
+
+  h3 { margin-block-start: var(--spacing-sm); }
+  .meta { margin-block-start: var(--spacing-2xs); font-size: var(--font-size-small); color: var(--color-ink-quiet); }
+  .meta span { white-space: nowrap; }
+
+  ul { display: grid; gap: var(--spacing-xs); margin-block-start: var(--spacing-md); padding-inline-start: 1.25em; list-style: disc; }
+  ul li { line-height: 1.5; text-wrap: pretty; }
+  strong { font-weight: 600; }
+  .about { margin-block-start: var(--spacing-sm); line-height: 1.5; color: var(--color-ink-quiet); }
+  .about a { white-space: nowrap; text-decoration-thickness: 1px; }
+
+  details { margin-block-start: var(--spacing-xs); }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: var(--touch-target);
+    color: var(--color-route);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--color-ink); }
+  summary svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+  details[open] .upright, details[open] .closed, details:not([open]) .opened { display: none; }
+  details .about { margin-block-start: 0; }
+
+  .more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--spacing-2xs); min-height: var(--touch-target); color: var(--color-ink-quiet); }
+  .more a { display: inline-flex; align-items: center; gap: var(--spacing-2xs); min-height: var(--touch-target); font-weight: 600; text-decoration-thickness: 1px; }
+
+  /* a wide page has room for the short roles; a browser that cannot do this keeps the toggle */
+  @supports selector(::details-content) {
+    @media (min-width: 48rem) {
+      .short summary { display: none; }
+      .short::details-content { display: block; content-visibility: visible; height: auto; }
+    }
+  }
+
+  @media (max-width: 29.99rem) { .role { padding: var(--spacing-md); } }
+  @media (max-width: 22rem) {
+    .top { gap: var(--spacing-2xs); }
+    .badge { padding-inline: var(--spacing-xs); font-size: var(--font-size-micro); }
+    .study { padding-inline: var(--spacing-sm); }
+  }
+
+  /* paper has no toggle */
+  @media print {
+    .role { break-inside: avoid; }
+    summary { display: none; }
+    details::details-content { display: block; content-visibility: visible; height: auto; }
+  }
+</style>

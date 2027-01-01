@@ -6,8 +6,8 @@ email: ahmadfadlan.awriya@gmail.com
 linkedin: https://www.linkedin.com/in/ahmadfadlanawriya/
 cv:
   href: /Ahmad-Fadlan-Awriya-CV.pdf
-  updated: Sep 2026
-  sizeLabel: 112 KB
+  updated: Oct 2026
+  sizeLabel: 68 KB
 draft: false
 ---
 

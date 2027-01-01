@@ -1,16 +1,10 @@
 ---
 /**
- * The consent banner, built in the world's own vocabulary rather than as a generic
- * cookie bar. It takes the station plate — the system's single raised surface, already
- * used by the metadata plate, the wall map and the footer — with the same 4px blue top
- * rule. Zero radius, no shadow, no box.
+ * The consent banner: a plate across the foot of the page.
  *
  * Rendered hidden and revealed by script, never the reverse: a visitor with no
  * JavaScript never loads GTM, so there is nothing for them to consent to and no banner
  * to dismiss. That also means no flash of a banner for someone who already answered.
- *
- * No entrance animation. The One Moment Rule allows the site exactly one authored
- * motion idea and it belongs to the route ticks.
  */
 const enabled = Boolean(import.meta.env.PROD && import.meta.env.PUBLIC_GTM_ID);
 ---
@@ -59,7 +53,8 @@ const enabled = Boolean(import.meta.env.PROD && import.meta.env.PUBLIC_GTM_ID);
           inset-block-end: 0;
           z-index: 20;
           background: var(--color-sheet);
-          border-top: var(--route-stroke) solid var(--color-route);
+          border-top: 1px solid var(--color-rule);
+          box-shadow: var(--shadow-card);
           padding-inline: var(--page-gutter);
           padding-block: var(--spacing-lg);
         }
@@ -87,25 +82,19 @@ const enabled = Boolean(import.meta.env.PROD && import.meta.env.PUBLIC_GTM_ID);
           gap: var(--spacing-lg);
         }
 
-        /*
-         * A filled action block. Precedent exists: the skip link is already a filled
-         * block in interchange red with sheet-coloured text, so a filled control is in
-         * grammar. Square, like everything else here.
-         */
         .allow {
-          background: var(--color-route);
-          color: var(--color-sheet);
+          background: var(--color-ink);
+          color: var(--color-ground);
           border: 0;
-          border-radius: var(--radius-none);
+          border-radius: var(--radius-control);
           padding: var(--spacing-sm) var(--spacing-lg);
           font-family: inherit;
           font-size: var(--font-size-small);
           font-weight: 700;
           letter-spacing: var(--tracking-sign);
-          text-transform: uppercase;
           cursor: pointer;
         }
-        .allow:hover { background: var(--color-ink); }
+        .allow:hover { background: var(--color-route); }
 
         /* Declining is a plain link, not a competing block: the two choices are not
            equally weighted actions, but they are equally easy to reach. */

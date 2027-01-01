@@ -21,8 +21,9 @@ interface Props {
 }
 const { rows, columns, caption, numeric = false } = Astro.props;
 ---
-<table class:list={['data-table', { numeric }]}>
-  {caption && <caption class="sign">{caption}</caption>}
+<div class="data-table">
+{caption && <p class="mono-label" aria-hidden="true">{caption}</p>}
+<table class:list={[{ numeric }]} aria-label={caption}>
   {
     columns && (
       <thead>
@@ -51,42 +52,41 @@ const { rows, columns, caption, numeric = false } = Astro.props;
     }
   </tbody>
 </table>
+</div>
 
 <style>
-  .data-table {
-    /* .prose holds the measure; a width against the route's field is what releases it */
-    width: min(
-      calc(100cqi - var(--route-inset, 0px)),
-      calc(var(--read-max) - var(--route-inset, 0px))
-    );
-    max-width: none;
-    border-collapse: collapse;
-    margin-block: var(--spacing-xl);
-    font-size: var(--font-size-meta);
-  }
+  .data-table { margin-block: var(--spacing-xl); }
+  .data-table p { margin-block-end: var(--spacing-sm); }
 
-  caption {
-    text-align: left;
-    margin-block-end: var(--spacing-md);
+  table {
+    width: 100%;
+    /* separate, or the rounded frame is ignored */
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-plate);
+    overflow: hidden;
+    font-size: var(--font-size-meta);
   }
 
   thead th,
   thead td {
+    font-family: var(--font-mono);
     font-size: var(--font-size-micro);
-    font-weight: 700;
-    letter-spacing: var(--tracking-sign);
+    font-weight: 500;
     text-transform: uppercase;
     color: var(--color-ink-quiet);
     text-align: left;
-    padding: 0 var(--spacing-md) var(--spacing-xs) 0;
-    border-bottom: var(--route-stroke) solid var(--color-route);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-sheet);
+    border-bottom: 1px solid var(--color-rule-navy);
   }
-  thead th:not(:first-child) { text-align: right; }
+  .numeric thead th { text-align: right; }
 
   tbody th,
   tbody td {
     text-align: left;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 0;
+    padding: var(--spacing-sm) var(--spacing-md);
     border-bottom: 1px solid var(--color-rule);
     vertical-align: baseline;
   }
@@ -94,10 +94,8 @@ const { rows, columns, caption, numeric = false } = Astro.props;
   tbody th {
     font-weight: 400;
     color: var(--color-ink);
-    padding-inline-end: var(--spacing-lg);
   }
-
-  tbody td:last-child { padding-inline-end: 0; }
+  tbody tr:last-child > * { border-bottom: 0; }
 
   /* numeric tables right-align their figures and lock the digits to one width */
   .numeric tbody td {
@@ -107,19 +105,14 @@ const { rows, columns, caption, numeric = false } = Astro.props;
     font-feature-settings: 'tnum' 1;
   }
 
-  /* the live row: carried by weight and a heavier ink rule, never by colour in the measure */
-  tr.emphasis th,
-  tr.emphasis td {
-    border-bottom-color: var(--color-ink);
-    border-bottom-width: 2px;
-    font-weight: 700;
-  }
+  /* the row that matters: weight and a tint */
+  tr.emphasis > * { background: var(--color-badge-ground); font-weight: 700; }
 
   .cell-label { display: none; }
 
   @media (max-width: 40rem) {
     thead { display: none; }
-    tbody tr { display: block; padding-block: var(--spacing-md); border-bottom: 1px solid var(--color-rule); }
+    tbody tr { display: block; padding: var(--spacing-md); border-bottom: 1px solid var(--color-rule); }
     tbody tr:last-child { border-bottom: 0; }
     tbody th,
     tbody td { display: block; border: 0; padding: 0; }
@@ -135,11 +128,9 @@ const { rows, columns, caption, numeric = false } = Astro.props;
       font-size: var(--font-size-micro);
       font-weight: 700;
       letter-spacing: var(--tracking-sign);
-      text-transform: uppercase;
       color: var(--color-ink-quiet);
       flex: 0 0 auto;
     }
-    tr.emphasis { border-bottom-width: 2px; border-bottom-color: var(--color-ink); }
-    tr.emphasis th, tr.emphasis td { border: 0; }
+    tr.emphasis { background: var(--color-badge-ground); }
   }
 </style>

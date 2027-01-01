@@ -1,42 +1,95 @@
 ---
 import ContactActions from './ContactActions.astro';
+import body from '../assets/avatar/body.webp';
+import hand from '../assets/avatar/hand.webp';
 import { getProfile } from '../lib/content';
 const { data } = await getProfile();
 ---
-<footer>
-  <div class="inner zone-layout">
-    <div class="zone">
-      <h2 class="sign">Terminus</h2>
-    </div>
-    <div>
+<footer id="contact" tabindex="-1">
+  <div class="inner">
+    <div class="words">
+      <h2>Contact</h2>
       <p class="ask">Open to senior growth roles. The fastest way to reach me is email.</p>
       <ContactActions />
-      {data.location && <p class="where">{data.location}</p>}
+    </div>
+    {data.location && <p class="where">{data.location}</p>}
+    {/* two layers on one canvas, from scripts/build-avatar.mjs, so the hand can wave */}
+    <div class="avatar" data-avatar>
+      <img src={body.src} width={body.width} height={body.height} alt={`Drawing of ${data.name}, waving`} loading="lazy" />
+      <img class="hand" src={hand.src} width={hand.width} height={hand.height} alt="" loading="lazy" />
     </div>
   </div>
 </footer>
 
+<script>
+  // One wave each time the footer comes into view.
+  const avatar = document.querySelector<HTMLElement>('[data-avatar]')!;
+  new IntersectionObserver(([entry]) => {
+    avatar.toggleAttribute('data-waving', entry.isIntersecting);
+  }, { threshold: 0.6 }).observe(avatar);
+</script>
+
 <style>
   footer {
-    border-top: var(--route-stroke) solid var(--color-route);
+    border-top: 1px solid var(--color-rule);
     margin-block-start: var(--spacing-3xl);
     padding-inline: var(--page-gutter);
-    padding-block: var(--spacing-2xl) var(--spacing-3xl);
     background: var(--color-sheet);
+    /* the hand swings a little past the avatar's own box */
+    overflow: clip;
   }
 
-  .inner { max-width: var(--page-max); margin-inline: auto; }
+  .inner {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-block-start: var(--spacing-2xl);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--spacing-xs);
+  }
+  .words { grid-column: 1 / -1; }
 
   .ask {
-    margin-block: 0 var(--spacing-lg);
+    margin-block: var(--spacing-xs) var(--spacing-lg);
     font-size: var(--font-size-lead);
     line-height: var(--line-height-snug);
     max-width: 40ch;
   }
+  /* email is the route to lead with, so it takes a line of its own */
+  .words :global(.contact-actions > li:first-child) { flex-basis: 100%; }
 
   .where {
-    margin-block-start: var(--spacing-xl);
+    margin-block: var(--spacing-xl);
     font-size: var(--font-size-meta);
     color: var(--color-ink-quiet);
   }
+
+  /* cut off by the foot of the page, as if standing behind it */
+  .avatar {
+    position: relative;
+    grid-column: 2;
+    align-self: end;
+    margin-block-start: var(--spacing-lg);
+    height: var(--avatar-height);
+    aspect-ratio: 823 / 900;
+  }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the wrist */
+  .hand { transform-origin: 15% 59.5%; }
+  .avatar[data-waving] .hand { animation: wave var(--duration-wave) var(--duration-move) ease-in-out; }
+  @keyframes wave {
+    0%, 100% { transform: rotate(0); }
+    15%, 45%, 75% { transform: rotate(10deg); }
+    30%, 60% { transform: rotate(-8deg); }
+  }
+
+  @media (min-width: 48rem) {
+    .inner { column-gap: var(--spacing-2xl); }
+    .words { grid-column: 1; }
+    .where { margin-block-end: var(--spacing-2xl); }
+    .avatar { grid-row: 1 / span 2; margin-block-start: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .avatar[data-waving] .hand { animation: none; } }
 </style>

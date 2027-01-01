@@ -1,0 +1,26 @@
+---
+/**
+ * A case study's `##`: a numbered pill, with the heading beneath it when it says more than
+ * the pill does. One h2 holds both. It stays a direct child of `.prose`, because the
+ * overview hides everything from the second h2 onwards.
+ */
+import { getCaseStudies } from '../data/caseStudies';
+
+const { id } = Astro.props;
+const study = (await getCaseStudies()).find((s) => s.slug === Astro.params.slug);
+const section = study?.sections.find((s) => s.slug === id);
+if (!section) throw new Error(`SectionHeading: no section "${id}" in "${Astro.params.slug}".`);
+---
+<h2 id={id}><span class="badge">{section.index} &middot; {section.label}</span>{section.heading && <span class="heading"><slot /></span>}</h2>
+
+<style>
+  h2 { scroll-margin-block-start: var(--spacing-lg); }
+  h2:focus { outline: none; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+  .heading { display: block; margin-block-start: var(--spacing-sm); }
+</style>

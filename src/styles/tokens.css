@@ -1,51 +1,55 @@
 /*
  * The ONLY file in this project containing a literal colour, size, or duration.
- * Everything else references these. THE LINE DIAGRAM — transit wayfinding.
- *
- * PALETTE LAW (donated by Game Boy Four-Shade Field): five named values, no invented
- * sixth. Tints are derived with color-mix from these five and nothing else.
- * Colour appears ONLY in route strokes, interchange ticks and links. The reading
- * column stays achromatic (donated by Iridescent Cloud Edge).
- *
- * Light ground, chosen from the scene: a recruiter on a phone, in daylight, glancing
- * between this and a CV in another tab. A printed enamel sign, not a screen at night.
+ * Everything else references these. THE CAREER MAP: see DESIGN.md.
  */
 :root {
-  /* --- the five --- */
-  --color-ground: #e8ebee;       /* cool enamel grey — the sheet the diagram prints on */
-  --color-sheet: #f7f9fa;        /* station fill, raised panels */
-  --color-ink: #10141a;          /* near-black — all body text */
-  --color-route: #0b4fb0;        /* signal blue — route strokes, links */
-  --color-interchange: #c3341d;  /* interchange red — junctions, the live element */
+  /* --- colour --- */
+  --color-ground: #ffffff;       /* page */
+  --color-sheet: #f8fafc;        /* plates: metadata, wall map, footer */
+  --color-ink: #0f172a;          /* text, primary button, pins */
+  --color-ink-quiet: #475569;    /* deks, helper copy */
+  --color-ink-muted: #64748b;    /* dates, small labels */
+  --color-route: #2563eb;        /* links, strokes, the active building */
+  --color-badge-ground: #eff6ff;
+  --color-badge-ink: #1d4ed8;
+  --color-rule: #e2e8f0;
+  --color-sky: #60a5fa;          /* the soft glow around a case study's building, nothing else */
+  --color-rule-navy: #cbd5e1;    /* the drawing's hairline: case study cards and flow boxes */
+  --color-pending: #b91c1c;      /* a value that has not been supplied, nothing else */
 
-  /* --- derived, from the five only --- */
-  --color-rule: color-mix(in srgb, var(--color-ink) 18%, transparent);
-  --color-rule-strong: color-mix(in srgb, var(--color-ink) 38%, transparent);
-  --color-ink-quiet: color-mix(in srgb, var(--color-ink) 68%, var(--color-ground));
-  --color-route-quiet: color-mix(in srgb, var(--color-route) 12%, var(--color-ground));
-  --color-selection: color-mix(in srgb, var(--color-route) 22%, var(--color-ground));
+  --color-rule-strong: color-mix(in srgb, var(--color-ink) 30%, transparent);
+  --color-switch: color-mix(in srgb, var(--color-rule) 60%, var(--color-ground));
+  --color-selection: color-mix(in srgb, var(--color-route) 20%, var(--color-ground));
+  --color-card: color-mix(in srgb, var(--color-ground) 94%, transparent);
+  --color-card-rule: color-mix(in srgb, var(--color-route) 25%, transparent);
+  --color-glow: color-mix(in srgb, var(--color-route) 65%, transparent);
 
-  /* --- type: one face, the transit discipline --- */
-  --font-sans: 'Overpass', 'Helvetica Neue', Arial, sans-serif;
+  /* --- type: Inter, and a monospace for labels, index pills and headline figures --- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
 
+  --font-size-nano: 0.6875rem;   /* a case study's badge and KPI labels on a phone, nothing else */
   --font-size-micro: 0.75rem;
   --font-size-small: 0.8125rem;
   --font-size-meta: 0.9375rem;
   --font-size-body: 1.0625rem;
-  --font-size-lead: 1.25rem;
-  --font-size-h3: 1.375rem;
-  --font-size-h2: 1.75rem;
-  --font-size-station: clamp(1.3125rem, 1rem + 1.5vw, 2.125rem);
-  --font-size-display: clamp(1.875rem, 0.95rem + 4.1vw, 4rem);
+  --font-size-lead: 1.1875rem;
+  --font-size-h3: 1.25rem;
+  --font-size-h2: 1.625rem;
+  /* sized by the card they sit in, so only inside a container */
+  --font-size-figure: clamp(1.0625rem, 4.6cqi, 1.625rem);
+  --font-size-figure-label: clamp(0.8125rem, 3.2cqi, 1.1875rem);
+  --font-size-station: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --font-size-display: clamp(1.875rem, 1.2rem + 2.4vw, 3.25rem);
 
-  --line-height-tight: 1.08;
-  --line-height-snug: 1.28;
+  --line-height-tight: 1.12;
+  --line-height-snug: 1.35;
   --line-height-body: 1.6;
 
-  --tracking-display: -0.02em;
-  --tracking-sign: 0.08em;   /* station-sign lettering: enamel signs are tracked open */
+  --tracking-display: -0.025em;
+  --tracking-sign: 0.01em;
 
   /* --- the grid: everything sits on it, nothing off it --- */
   --spacing-unit: 0.5rem;
@@ -59,19 +63,39 @@
   --spacing-3xl: 6rem;
 
   --measure: 68ch;
-  --read-max: 58rem;   /* a long read: the measure plus the route rail */
+  --read-max: 54rem;   /* how far a capture may outgrow the measure */
   --page-max: 74rem;
   --page-gutter: clamp(1.25rem, 0.7rem + 2.6vw, 3.5rem);
 
-  /* the route line itself */
-  --route-stroke: 4px;
-  --route-rail: 2.5rem;       /* distance from page edge to the route line */
+  /* lines: focus rings, and the key marks on a capture */
+  --route-stroke: 2px;
   --tick-size: 0.875rem;
 
-  --radius-none: 0;
+  --radius-control: 0.5rem;
+  --radius-plate: 0.75rem;
+  --radius-sheet: 1rem;
+  --radius-pill: 999px;
   --radius-tick: 50%;
 
-  --duration-quick: 120ms;
-  --duration-move: 320ms;
+  /* --- the map --- */
+  --card-width: 18rem;
+  --pin-size: 1.875rem;
+  --touch-target: 2.75rem;
+  --segment-height: 2.25rem;   /* the Map | List switch; its hit area is still a full touch target */
+  --grip-width: 2.25rem;
+  --building-width: 26rem;     /* the building on a case study's card */
+  --building-height: 17rem;
+  --blueprint-width: clamp(28rem, 62vw, 58rem);   /* the map behind the top of the CV */
+  --cta-width: 31rem;
+  --avatar-height: clamp(12.5rem, 6rem + 26vw, 24rem);   /* the figure in the footer */
+  --shadow-card: 0 12px 32px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --glow-soft: drop-shadow(0 0 14px color-mix(in srgb, var(--color-sky) 55%, transparent));
+  --glow: drop-shadow(0 0 2px var(--color-route)) drop-shadow(0 0 8px var(--color-glow));
+
+  --duration-quick: 140ms;
+  --duration-move: 240ms;
+  --duration-pan: 480ms;
+  --duration-pulse: 2400ms;
+  --duration-wave: 1800ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

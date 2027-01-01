@@ -1,0 +1,28 @@
+---
+/**
+ * A section of the CV: a numbered pill on a hairline. With a `heading` the pill is a label
+ * above it; without one, the pill is the heading.
+ */
+interface Props { index: string; label: string; heading?: string }
+const { index, label, heading } = Astro.props;
+---
+<section>
+  <h2>
+    <span class="badge">{index} &middot; {label}</span>
+    {heading && <span class="heading">{heading}</span>}
+  </h2>
+  <slot />
+</section>
+
+<style>
+  h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md) var(--spacing-sm); margin-block-end: var(--spacing-md); }
+  /* the hairline sits between the pill and the heading, which wraps below both */
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--color-rule-navy); }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+  .heading { order: 1; flex-basis: 100%; }
+</style>

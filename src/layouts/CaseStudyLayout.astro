@@ -1,0 +1,375 @@
+---
+/**
+ * The tabbed spec sheet: one layout for every case study, fed by src/data/caseStudies.ts.
+ *
+ * Overview is the two cards and section 01. Deep Dive swaps the cards for the whole
+ * narrative, so the switch always changes the first screen. The body is the slot, its `##`
+ * headings rendered by SectionHeading. Without JavaScript there is no switch and all of it shows.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import type { CaseStudy } from '../data/caseStudies';
+import { ICON_PATHS } from '../data/flow-icons';
+
+interface Props { data: CaseStudy }
+const { data } = Astro.props;
+const { meta } = data;
+const facts = [
+  { term: 'Client', value: meta.client },
+  { term: 'Role', value: meta.role },
+  { term: 'Period', value: meta.period },
+  { term: 'Status', value: meta.status },
+];
+const neighbours = [
+  { rel: 'prev', word: 'Prev', study: data.prevStudy },
+  { rel: 'next', word: 'Next', study: data.nextStudy },
+];
+---
+<BaseLayout title={`${data.title} — ${data.employer}`} description={data.subtitle}>
+  <article class="study" data-study>
+    <header>
+      <div class="top">
+        <a class="button primary" href={`/?focus=${data.id}`}><span class="flip"><Arrow /></span> Back to Map</a>
+        <span class="badge mono">{data.badge}</span>
+      </div>
+      <div class="title-row">
+        <div class="titles">
+          <h1>{data.title}</h1>
+          <p class="subtitle">{data.subtitle}</p>
+        </div>
+        <div class="toggle" role="group" aria-label="Show the case study as">
+          <button type="button" data-tab="overview" aria-pressed="true">Overview</button>
+          <button type="button" data-tab="deep-dive" aria-pressed="false">Deep Dive</button>
+        </div>
+      </div>
+    </header>
+
+    {/* Before the first paint, so a shared Deep Dive link never flashes the overview. */}
+    <script is:inline define:vars={{ ids: data.sections.map((s) => s.slug) }}>
+      const study = document.querySelector('[data-study]');
+      const deep = new URLSearchParams(location.search).get('tab') === 'deep-dive'
+        || ids.includes(decodeURIComponent(location.hash.slice(1)));
+      study.dataset.tab = deep ? 'deep-dive' : 'overview';
+      for (const b of study.querySelectorAll('button[data-tab]')) {
+        b.setAttribute('aria-pressed', String(b.dataset.tab === study.dataset.tab));
+      }
+    </script>
+
+    <div class="cards">
+      <section class="card spec" aria-labelledby="spec-title">
+        <div class="figures">
+          <h2 id="spec-title">At a glance</h2>
+          <ul class="kpis">
+            {data.kpis.map((k) => (
+              <li>
+                <span class="value">{k.value}</span>
+                <span class="label">{k.label}</span>
+                <span class="sublabel mono-label">{k.sublabel}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <dl>
+          {facts.map((f) => (
+            <div class={f.term.toLowerCase()}><dt class="mono-label">{f.term}</dt><dd>{f.value}</dd></div>
+          ))}
+          {meta.siteUrl && (
+            <div>
+              <dt class="mono-label">Site</dt>
+              <dd><a href={meta.siteUrl} target="_blank" rel="noopener">{meta.siteLabel}<span class="out"><Arrow /></span></a></dd>
+            </div>
+          )}
+          {meta.stack.length > 0 && (
+            <div class="stack">
+              <dt class="mono-label">Built with:</dt>
+              <dd><ul>{meta.stack.map((s) => <li>{s}</li>)}</ul></dd>
+            </div>
+          )}
+        </dl>
+      </section>
+
+      <section class="card visual" aria-label="How it works">
+        <p class="mono-label">{data.plotLabel}</p>
+        <img
+          src={data.buildingImage.src}
+          width={data.buildingImage.width}
+          height={data.buildingImage.height}
+          alt=""
+        />
+        <ol class="flow">
+          {data.flowNodes.map((node, i) => (
+            <li>
+              {i > 0 && (
+                <svg class="link" viewBox="0 0 32 12" aria-hidden="true"><path d="M1 6h29M25 1.5 30 6l-5 4.500" /></svg>
+              )}
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[node.icon]} /></svg>
+              {node.title}
+            </li>
+          ))}
+        </ol>
+        <p class="caption">{data.flowCaption}</p>
+      </section>
+    </div>
+
+    <div class="narrative">
+      <div class="prose"><slot /></div>
+      <button type="button" class="button more" data-more>Read the Deep Dive <Arrow /></button>
+    </div>
+
+    <nav class="neighbours" aria-label="More case studies">
+      {neighbours.map(({ rel, word, study }) => (
+        <a class={rel} href={`/work/${study.slug}`} rel={rel}>
+          <Arrow />
+          <span><span class="mono-label">{word}: {study.id}</span> <span class="name">{study.title}</span></span>
+        </a>
+      ))}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const study = document.querySelector<HTMLElement>('[data-study]')!;
+  const tabs = [...study.querySelectorAll<HTMLButtonElement>('button[data-tab]')];
+
+  function show(tab: string) {
+    study.dataset.tab = tab;
+    for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+    const url = new URL(location.href);
+    if (tab === 'overview') url.searchParams.delete('tab');
+    else url.searchParams.set('tab', tab);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+  }
+  for (const b of tabs) b.addEventListener('click', () => show(b.dataset.tab!));
+
+  // carries on from where the overview stopped, rather than back at the top
+  study.querySelector('[data-more]')!.addEventListener('click', () => {
+    show('deep-dive');
+    const next = study.querySelectorAll<HTMLElement>('.prose > h2')[1];
+    if (!next) return;
+    next.tabIndex = -1;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ behavior: 'instant' });
+  });
+</script>
+
+<style>
+  /* less air above than a page that opens on its headline */
+  .study { margin-block-start: calc(var(--spacing-lg) * -1); }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-sm) var(--spacing-md); }
+  .top .button { padding-inline: var(--spacing-md); }
+  .flip { display: inline-flex; transform: scaleX(-1); }
+  .mono { font-family: var(--font-mono); }
+
+  .title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-lg) var(--spacing-2xl);
+    margin-block: var(--spacing-lg) var(--spacing-xl);
+  }
+  h1 { max-width: 28ch; }
+  .subtitle {
+    max-width: 72ch;
+    text-wrap: pretty;
+    margin-block-start: var(--spacing-sm);
+    font-size: var(--font-size-lead);
+    line-height: 1.5;
+    color: var(--color-ink-quiet);
+  }
+  .toggle { flex: none; }
+
+  /* --- the two cards --- */
+  .cards { display: grid; gap: var(--spacing-lg); padding-block-end: var(--spacing-2xl); border-bottom: 1px solid var(--color-rule); }
+  .card {
+    min-width: 0;
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-plate);
+    background: var(--color-ground);
+    overflow: hidden;
+    /* the figures scale with the card, not the window */
+    container-type: inline-size;
+  }
+
+  .spec { display: flex; flex-direction: column; border-top: var(--spacing-xs) solid var(--color-badge-ground); box-shadow: 0 -1px 0 var(--color-rule-navy); }
+  /* the figures and the grid below share any slack, so a study with no stack leaves no hole */
+  .figures { flex: 1 1 auto; display: flex; flex-direction: column; padding: var(--spacing-lg); }
+  .figures h2 { font-size: var(--font-size-lead); letter-spacing: 0; }
+  .kpis { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); margin-block-start: var(--spacing-md); }
+  .kpis li {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-control);
+    background: var(--color-sheet);
+    line-height: var(--line-height-snug);
+  }
+  .value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-figure);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+  }
+  .label { font-size: var(--font-size-figure-label); font-weight: 600; }
+  .sublabel { margin-block-start: var(--spacing-xs); }
+
+  /* hairlines are the gaps showing through, so a missing row leaves no stray line */
+  dl {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    padding-block-start: 1px;
+    background: var(--color-rule);
+  }
+  dl > div {
+    flex: 1 1 30%;
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--color-sheet);
+  }
+  dl > .client { flex-basis: 52%; }
+  dl > .role { flex-basis: 40%; }
+  dd { font-size: var(--font-size-meta); font-weight: 500; line-height: var(--line-height-snug); }
+  dd a { white-space: nowrap; text-decoration-thickness: 1px; }
+  .out { display: inline-block; margin-inline-start: var(--spacing-2xs); transform: rotate(-45deg); }
+  dl > .stack { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; align-content: center; gap: var(--spacing-2xs) var(--spacing-sm); }
+  .stack ul { display: flex; flex-wrap: wrap; gap: var(--spacing-2xs) 0; }
+  /* the dot rides the end of an item, so it never leads a wrapped line */
+  .stack li:not(:last-child)::after { content: '\00b7'; margin-inline: var(--spacing-xs); font-weight: 700; color: var(--color-route); }
+
+  .visual { padding: var(--spacing-lg); }
+  .visual > img {
+    width: auto;
+    max-width: min(100%, var(--building-width));
+    max-height: var(--building-height);
+    margin: var(--spacing-md) auto var(--spacing-lg);
+    filter: var(--glow-soft);
+  }
+  .flow { --link: var(--spacing-xl); display: flex; gap: var(--link); }
+  .flow li {
+    position: relative;
+    flex: 1 1 0;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-sm) var(--spacing-xs);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-control);
+    background: var(--color-sheet);
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    line-height: var(--line-height-snug);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .flow svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .icon { width: var(--spacing-lg); height: var(--spacing-lg); }
+  .flow .link {
+    position: absolute;
+    right: calc(100% + 1px);
+    top: 50%;
+    width: var(--link);
+    padding-inline: var(--spacing-2xs);
+    transform: translateY(-50%);
+    color: var(--color-ink-muted);
+  }
+  .caption { margin: var(--spacing-md) auto 0; font-size: var(--font-size-small); text-align: center; text-wrap: balance; color: var(--color-ink-quiet); }
+
+  /* --- the narrative --- */
+  .narrative {
+    max-width: var(--read-max);
+    margin-block-start: var(--spacing-2xl);
+    /* the field a wall map measures itself against */
+    container-type: inline-size;
+  }
+  .prose > :global(h2:first-child) { margin-block-start: 0; }
+  .more { display: none; margin-block-start: var(--spacing-xl); }
+
+  /* --- where to go next --- */
+  .neighbours {
+    display: grid;
+    margin-block-start: var(--spacing-3xl);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-plate);
+    overflow: hidden;
+  }
+  .neighbours a {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background var(--duration-quick) var(--ease-out);
+  }
+  .neighbours a:hover { background: var(--color-badge-ground); }
+  .neighbours a:focus-visible { outline-offset: calc(var(--route-stroke) * -1); }
+  .neighbours .prev :global(svg) { transform: scaleX(-1); }
+  .neighbours .next { flex-direction: row-reverse; justify-content: space-between; border-top: 1px solid var(--color-rule-navy); }
+  .name { display: block; margin-block-start: var(--spacing-2xs); font-weight: 600; line-height: var(--line-height-snug); text-wrap: balance; }
+
+  @media screen {
+    .study:not([data-tab]) .toggle { display: none; }
+    .study[data-tab='overview'] .prose > :global(h2 ~ h2),
+    .study[data-tab='overview'] .prose > :global(h2 ~ h2 ~ *) { display: none; }
+    .study[data-tab='overview'] .more { display: inline-flex; }
+    .study[data-tab='deep-dive'] .cards { display: none; }
+    .study[data-tab='deep-dive'] .narrative { margin-block-start: 0; }
+  }
+
+  @media (min-width: 48rem) {
+    .neighbours { grid-template-columns: 1fr 1fr; }
+    .neighbours .next { border-top: 0; border-inline-start: 1px solid var(--color-rule-navy); text-align: end; justify-content: flex-start; }
+  }
+  @media (min-width: 64rem) { .cards { grid-template-columns: 1fr 1fr; } }
+
+  @media (max-width: 47.99rem) {
+    .study { margin-block-start: calc(var(--spacing-xl) * -1); }
+    .title-row { display: grid; margin-block: var(--spacing-md) var(--spacing-lg); }
+    .subtitle { font-size: var(--font-size-body); }
+    .top { column-gap: var(--spacing-sm); }
+    .top .button { padding-inline: var(--spacing-sm); }
+    .top .badge { font-size: var(--font-size-nano); }
+    .toggle button { flex: 1; }
+    .cards { padding-block-end: var(--spacing-xl); }
+    .narrative { margin-block-start: var(--spacing-xl); }
+  }
+
+  @container (max-width: 32rem) { dl > div { padding-inline: var(--spacing-md); } }
+
+  /* a phone-sized card: the label takes the mono line and the sublabel gives way */
+  @container (max-width: 27rem) {
+    .figures, dl > div { padding: var(--spacing-md); }
+    .kpis { gap: var(--spacing-xs); margin-block-start: var(--spacing-sm); }
+    .kpis li { padding: var(--spacing-sm) var(--spacing-xs); }
+    .label {
+      font-family: var(--font-mono);
+      font-size: var(--font-size-nano);
+      font-weight: 500;
+      text-transform: uppercase;
+      color: var(--color-ink-quiet);
+    }
+    .sublabel { display: none; }
+    dl > div, dl > .client { flex-basis: 40%; }
+  }
+  @container (max-width: 19rem) {
+    .kpis { grid-template-columns: 1fr; }
+    .kpis li { grid-template-columns: 1fr auto; align-items: baseline; }
+  }
+
+  @media (max-width: 29.99rem) {
+    .visual { padding: var(--spacing-md); }
+    .flow { --link: var(--spacing-lg); flex-direction: column; }
+    .flow li { display: flex; align-items: center; justify-content: center; gap: var(--spacing-xs); }
+    .flow .link { right: auto; left: 50%; top: calc(var(--link) / -2 - 1px); transform: translate(-50%, -50%) rotate(90deg); }
+  }
+</style>

@@ -1,140 +1,217 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkCard from '../components/WorkCard.astro';
-import ExperienceList from '../components/ExperienceList.astro';
-import LineIndex from '../components/LineIndex.astro';
-import { getProfile, getWorkByEmployer, getRolesWithoutStudies, displayDomain } from '../lib/content';
+import CareerMap from '../components/CareerMap.astro';
+import JourneyList from '../components/JourneyList.astro';
+import Arrow from '../components/Arrow.astro';
+import { getProfile } from '../lib/content';
+import { getJourney } from '../data/journey';
 import { render } from 'astro:content';
 
 const profile = await getProfile();
 const { Content } = await render(profile);
-const groups = await getWorkByEmployer();
-// Only roles the work index does NOT already cover, so the homepage tells the whole
-// career without listing the same three employers twice.
-const earlierRoles = await getRolesWithoutStudies();
+const stops = await getJourney();
+
+// "Senior Growth Manager. I find the constraint, …": role, then claim.
+const [role, ...rest] = profile.data.headline.split(/(?<=\.)\s+/);
+const claim = rest.join(' ');
 ---
 <BaseLayout
   title={`${profile.data.name} — Senior Growth Manager`}
   description={profile.data.headline}
+  masthead={false}
 >
-  <div class="hero">
-    <h1>{profile.data.headline}</h1>
-    {profile.data.draft && <p class="draft-marker">DRAFT COPY — not yet approved</p>}
-    <LineIndex />
+  <div class="landing" data-landing>
+    <div class="band">
+      <h1>
+        <span class="who">{profile.data.name}, {role.replace(/\.$/, '')}</span>{' '}
+        <span class="claim">{claim}</span>
+      </h1>
+      <div class="aside">
+        <p class="helper">Hover any building to explore the journey.</p>
+        <div class="actions">
+          <a class="button primary" href="#contact">Contact me <Arrow /></a>
+          <a class="button" href="/cv">View CV <Arrow /></a>
+        </div>
+      </div>
+    </div>
+
+    {/* phones only: floats over the map, and becomes the page's top bar over the list */}
+    <div class="bar">
+      <p class="bar-name" aria-hidden="true">{profile.data.name}</p>
+      <div class="toggle" role="group" aria-label="Show the journey as">
+        <button type="button" data-view="map" aria-pressed="true">Map</button>
+        <button type="button" data-view="list" aria-pressed="false">List</button>
+      </div>
+    </div>
+
+    <section class="map-panel" aria-label="Career map"><CareerMap stops={stops} /></section>
+
+    <section class="list-panel" id="work">
+      <JourneyList stops={stops} />
+    </section>
   </div>
 
-  <div class="route terminates">
-    <section class="station">
-      <h2 class="visually-hidden">Positioning</h2>
-      <div class="prose lead-prose prose-block"><Content /></div>
-    </section>
-
-    <section class="station interchange" id="work">
-      <h2>Selected work</h2>
-      <p class="section-note">Four constraints, four systems built to remove them.</p>
-      {
-        groups.map((group) => (
-          <section class="employer-group zone-layout">
-            <div class="zone">
-              <h3>{group.employer}</h3>
-              <p class="employer-meta sign">
-                <span>{group.title}</span>
-                <span>{group.start} &ndash; {group.end}</span>
-                {group.location && <span>{group.location}</span>}
-              </p>
-              {
-                group.url && (
-                  <p class="employer-site">
-                    <a href={group.url} target="_blank" rel="noopener">{displayDomain(group.url)}</a>
-                  </p>
-                )
-              }
-            </div>
-            <div class="stations">
-              {group.entries.map((entry) => <WorkCard entry={entry} headingLevel="h4" />)}
-            </div>
-          </section>
-        ))
-      }
-    </section>
-
-    <section class="station zone-layout" id="experience">
-      <div class="zone">
-        <h2>Earlier</h2>
-      </div>
-      <div>
-        <ExperienceList roles={earlierRoles} density="compact" />
-        <p class="more"><a href="/cv">Read the full CV</a></p>
-      </div>
-    </section>
-  </div>
+  <section class="about">
+    <h2>How I work</h2>
+    <div class="prose"><Content /></div>
+  </section>
 </BaseLayout>
 
+<script>
+  const landing = document.querySelector<HTMLElement>('[data-landing]')!;
+  const toggle = landing.querySelector<HTMLElement>('.toggle')!;
+  const map = landing.querySelector<HTMLElement>('[data-map]')!;
+
+  function view(name: string) {
+    landing.dataset.view = name;
+    for (const b of toggle.querySelectorAll<HTMLElement>('button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.view === name));
+    }
+    map.dispatchEvent(new Event(name === 'map' ? 'map:shown' : 'map:hidden'));
+  }
+  toggle.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+    if (!b) return;
+    view(b.dataset.view!);
+    // the two views differ in height, so an old scroll position means nothing in the new one
+    scrollTo({ top: 0, behavior: 'instant' });
+  });
+  // "Work" links land on the list, which a phone keeps behind the toggle
+  const fromHash = () => {
+    if (location.hash !== '#work') return;
+    view('list');
+    document.getElementById('work')!.scrollIntoView();
+  };
+  view('map');
+  fromHash();
+  addEventListener('hashchange', fromHash);
+</script>
+
 <style>
-  .hero {
-    padding-block: var(--spacing-xl) var(--spacing-2xl);
-    border-bottom: var(--route-stroke) solid var(--color-route);
-    margin-block-end: var(--spacing-2xl);
+  .landing {
+    --band-height: 13.5rem;
+    --map-min-height: 30rem;
+    --strip-height: clamp(25rem, 100svh - 16.5rem, 40rem);
+    /* the map runs edge to edge; the page frame's own padding is taken back */
+    max-width: none;
+    margin-inline: calc(var(--page-gutter) * -1);
+    margin-block-start: calc(var(--spacing-2xl) * -1);
   }
 
-  h1 { max-width: 24ch; }
-
-  .draft-marker {
-    margin-block-start: var(--spacing-lg);
-    display: inline-block;
-    font-size: var(--font-size-micro);
-    font-weight: 700;
-    letter-spacing: var(--tracking-sign);
-    text-transform: uppercase;
-    color: var(--color-interchange);
-    border: 2px dashed var(--color-interchange);
-    padding: var(--spacing-xs) var(--spacing-sm);
-  }
-
-  .lead-prose { font-size: var(--font-size-lead); line-height: var(--line-height-snug); }
-  .lead-prose :global(p) { max-width: 56ch; }
-
-  .section-note {
-    margin-block-start: var(--spacing-sm);
-    color: var(--color-ink-quiet);
-    max-width: 46ch;
-  }
-
-  /*
-   * Zone label opposite its stations: the wide right margin was declared void by
-   * full-width rules and given nothing to do. In this world a zone carries its name
-   * and span beside the stops it contains, so the width is used rather than hidden.
-   */
-  .employer-group {
-    margin-block-start: var(--spacing-xl);
-    padding-block-start: var(--spacing-lg);
-    border-top: 1px solid var(--color-rule-strong);
-  }
-
-  .employer-group h3 { font-size: var(--font-size-station); }
-
-  .employer-meta {
-    margin-block-start: var(--spacing-sm);
+  .band {
+    max-width: 90rem;
+    margin-inline: auto;
+    padding: var(--spacing-xl) var(--page-gutter) var(--spacing-md);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-2xs) var(--spacing-lg);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-lg) var(--spacing-2xl);
   }
 
-  @media (min-width: 64rem) {
-    .employer-meta { display: grid; gap: var(--spacing-2xs); }
+  .who {
+    display: block;
+    margin-block-end: var(--spacing-xs);
+    font-size: var(--font-size-body);
+    font-weight: 500;
+    line-height: var(--line-height-snug);
+    letter-spacing: 0;
+    color: var(--color-ink-quiet);
+  }
+  .claim { display: block; text-wrap: balance; hyphens: manual; }
+
+  .aside { display: grid; gap: var(--spacing-sm); justify-items: start; }
+  .helper { font-size: var(--font-size-meta); color: var(--color-ink-quiet); }
+  .actions { display: flex; gap: var(--spacing-sm); }
+
+  .bar { display: none; }
+
+  .list-panel, .about {
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+  .list-panel {
+    /* the landing takes back the page gutter, so add it on, or the list sits inside the frame */
+    max-width: calc(var(--page-max) + var(--page-gutter) * 2);
+    padding-block-start: var(--spacing-2xl);
+    scroll-margin-block-start: 0;
   }
 
-  .more { margin-block-start: var(--spacing-lg); font-weight: 700; }
+  .about { padding-block-start: var(--spacing-2xl); padding-inline: 0; display: grid; gap: var(--spacing-md) var(--spacing-2xl); }
 
-  /* The bare domain is its own external-link indicator; no icon is drawn or borrowed. */
-  .employer-site {
-    margin-block-start: var(--spacing-sm);
-    font-size: var(--font-size-micro);
-    font-weight: 700;
-    letter-spacing: var(--tracking-sign);
+  @media (min-width: 48rem) {
+    h1 { max-width: 52rem; }
+    .about { grid-template-columns: minmax(14rem, 19rem) 1fr; }
   }
-  .employer-site a {
-    color: var(--color-route);
-    text-decoration-thickness: 2px;
+
+  @media (min-width: 64rem) { .aside { justify-items: end; } }
+
+  /* a touch screen has nothing to hover with */
+  @media (hover: none) { .helper { display: none; } }
+
+  @media (max-width: 47.99rem) {
+    .band { padding-block-start: var(--spacing-lg); }
+    .aside { width: 100%; justify-items: stretch; }
+    .helper { display: none; }
+    .actions > * { flex: 1; padding-inline: var(--spacing-sm); }
+
+    /* data-view is set by the script, so without it there is no switch and both views show */
+    .landing[data-view] .bar { display: block; z-index: 20; }
+    .landing[data-view='map'] .bar {
+      position: relative;
+      height: 0;
+      transition: opacity var(--duration-quick) var(--ease-out), visibility 0s;
+    }
+    .landing[data-view='map'] .bar-name { display: none; }
+    .landing[data-view='map'] .toggle {
+      position: absolute;
+      background: var(--color-ground);
+      top: var(--spacing-md);
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: var(--shadow-card), 0 0 0 1px var(--color-rule);
+    }
+    /* on a short screen the strip is short too, and Desa Emas's pin would sit under the switch */
+    @media (max-height: 50rem) {
+      .landing[data-view='map'] .toggle { top: calc(var(--spacing-2xs) * -1); }
+    }
+    /* an open building has the map to itself */
+    .landing[data-view='map']:has([data-map][data-active]) .bar { opacity: 0; visibility: hidden; }
+
+    .landing[data-view='list'] .bar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-sm) var(--page-gutter);
+      border-bottom: 1px solid var(--color-rule);
+      background: var(--color-ground);
+    }
+    .bar-name { font-size: var(--font-size-lead); font-weight: 700; }
+    .landing[data-view='list'] .toggle { background: var(--color-sheet); }
+
+    /* over the list the bar carries the name; the h1 stays for screen readers and search */
+    .landing[data-view='list'] .band { padding: 0; }
+    .landing[data-view='list'] .aside { display: none; }
+    .landing[data-view='list'] h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .landing[data-view='map'] .list-panel { display: none; }
+    /* hidden, not removed: the list opens the bottom sheets that live inside the map */
+    .landing[data-view='list'] .map-panel { display: flow-root; height: 0; overflow: clip; visibility: hidden; }
+    .landing[data-view='list'] .list-panel {
+      padding-block: var(--spacing-md);
+      scroll-margin-block-start: var(--spacing-3xl);
+      background: var(--color-sheet);
+    }
   }
 </style>

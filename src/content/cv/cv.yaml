@@ -1,8 +1,11 @@
-# Transcribed verbatim from Ahmad_Fadlan_Awriya_Senior_Growth_Manager_Resume_Final.pdf
+# Transcribed verbatim from the CV PDF of October 2026 (public/Ahmad-Fadlan-Awriya-CV.pdf).
 # This file is the SOLE AUTHORITY for employment dates, titles and history.
 # Where a case study disagrees with this file, this file wins.
 # `summary` lines are compressed from the CV's own language for the homepage's
 # compact density — they are the only derived text here and need approval.
+#
+# In `bullets`, **double asterisks** set the bold lead-in on /cv. The first two bullets of a
+# role are always on show there and the rest open on request, so put the strongest first.
 
 - id: main
   roles:
@@ -23,72 +26,107 @@
         agent ecosystem.
       bullets:
         - >-
-          Lead a 12-person cross-functional growth team comprising growth analysts,
-          engineers, QA, product, performance marketing, telesales, and
-          transaction-reconciliation support, plus external agency partners, across two
-          workflow-intensive financing products.
+          **Lead a 12-person cross-functional team** spanning growth analysts, engineers,
+          QA, product, performance marketing, telesales, and transaction reconciliation,
+          plus external agency partners.
         - >-
-          Scaled Broom Leasing Channeling 6x in transaction volume by activating 800+ SMB
-          dealers across Java, Kalimantan, and Sumatra through regional segmentation,
+          **Scaled Broom Leasing Channeling 6x** in transaction volume by activating 800+
+          SMB dealers across Java, Kalimantan, and Sumatra through regional segmentation,
           partner onboarding, sales enablement, and funnel redesign.
         - >-
-          Designed the lifecycle operating model for a 25,000-member agent ecosystem,
+          **Designed the lifecycle operating model** for a 25,000-member agent ecosystem,
           covering segmentation, onboarding, activation, tier progression, incentive
           mechanics, reactivation journeys, and regional performance playbooks.
         - >-
-          Own CRM and lifecycle automation across HubSpot and Wati.io / WhatsApp Business
-          API, connecting lead capture, consent, nurture, database reactivation, telesales
-          routing, and lifecycle messaging across consumer, agent, and SMB dealer segments.
+          **Own CRM and lifecycle automation** across HubSpot and Wati.io / WhatsApp
+          Business API, connecting lead capture, consent, nurture, database reactivation,
+          telesales routing, and lifecycle messaging across three distinct segments
+          (consumer, agent, and SMB dealer), each with its own journey and messaging.
         - >-
-          Run growth experiments across segmentation, messaging, acquisition sources, lead
-          qualification, and database-recycle journeys, using funnel and cohort analysis to
-          identify drop-offs and prioritize conversion opportunities.
+          **Define marketing and activation event-tracking requirements**, business KPIs,
+          and executive dashboards; partner with Data and Engineering on implementation
+          while owning the growth logic, interpretation, and decision-making.
         - >-
-          Designed a rules-based Lead Matching System for telesales that recommends
-          probable leasing partners using submission region, vehicle attributes, and
-          customer employment, housing, and credit-status signals, improving
-          lead-to-partner routing quality.
+          **Operate PostHog as the product analytics layer**: event taxonomy, funnels,
+          cohort and retention analysis, and session replay to diagnose why users stall
+          where the funnel says they do.
         - >-
-          Use SQL to analyze customer, transaction, leasing-partner, behavioral, and
-          campaign data across hundreds of thousands of data points, translating findings
+          **Write and test message variants** across email and WhatsApp broadcast, comparing
+          offer framing and segment-specific angles, and reading results by cohort rather
+          than by single-send open rate.
+        - >-
+          **Run growth experiments** across segmentation, acquisition sources, lead
+          qualification, and database-recycle journeys, plus in-product A/B tests in
+          PostHog, using funnel and cohort analysis to locate drop-offs and prioritize
+          conversion opportunities.
+        - >-
+          **Use SQL** across customer, transaction, leasing-partner, behavioral, and
+          campaign tables spanning hundreds of thousands of records, translating findings
           into audience segments, CRM activation, product priorities, and go-to-market
           allocation.
         - >-
-          Defined marketing and activation event-tracking requirements, business KPIs, and
-          executive dashboards; partnered with Data and Engineering teams on implementation
-          while owning growth logic, interpretation, and decision-making.
+          **Designed a rules-based Lead Matching System** for telesales that recommends
+          probable leasing partners from submission region, vehicle attributes, and customer
+          employment, housing, and credit-status signals, improving lead-to-partner routing
+          quality.
         - >-
-          Partnered with Product and Engineering to automate API-based workflows and
-          payment disbursement, reducing operational friction and supporting scalable
-          transaction processing across the financing journey.
+          **Partnered with Product and Engineering** to automate API-based workflows and
+          payment disbursement, reducing operational friction across the financing journey.
+
+      # Not in the source PDF. Written from the two Taktis case studies; needs approval.
+      lines:
+        - key: taktis
+          url: https://taktis.co.id
+          context: >-
+            Broom's direct selling arm in vehicle title lending, connecting borrowers with
+            multifinance partners through a nationwide field-sales organization.
+          bullets:
+            - >-
+              **Built the operating system for a nationwide field-sales business** in 14
+              days, replacing forms, spreadsheets, and WhatsApp. It has since served 25,000+
+              users and 61,000+ transactions.
+            - >-
+              **Opened a second acquisition channel from zero**, from WhatsApp ads to
+              telesales: doubled monthly qualified leads (May to June 2026) and cut monthly
+              ad spend 75% (March to May 2026).
+            - >-
+              **Led the product end to end** as owner and first builder, from process mapping
+              and role-based approvals to payment integration, QA, and deployment.
+            - >-
+              **Built a three-agent telesales function**, including the business case, hiring
+              brief, SOP, lead definitions, and weekly review cadence.
+            - >-
+              **Designed a lead intelligence pipeline** covering 14,480 leads, then used it to
+              diagnose why deals were lost and set a 14-action plan for Q2 2026.
 
     - key: beeja
       company: Beeja Indonesia
       url: https://beeja.id
-      title: Founding Growth & Systems Lead, Part‑Time
+      title: Founding Growth & Systems Lead (Part-time)
       start: Mar 2026
       end: Present
       location: Indonesia
       context: >-
         Early-stage refinancing aggregator connecting customers with multifinance partners
-        through a CRM-led telesales model. Five-person team.
+        through a CRM-led telesales model. Five-person team. Engaged to build the growth
+        function from zero.
       summary: >-
         Architected an end-to-end CRM operating system from zero, letting two
         representatives work a ~10,000-customer database through automated qualification.
       bullets:
         - >-
-          Architected Beeja's end-to-end CRM operating system from zero, connecting a
-          ~10,000-customer database, WhatsApp Business API, automated qualification,
-          telesales handoff, application tracking, multifinance submission, dashboards, and
-          internal operations.
+          **Architected the end-to-end CRM operating system**, connecting a ~10,000-customer
+          database, WhatsApp Business API, automated qualification, telesales handoff,
+          application tracking, multifinance submission, dashboards, and internal
+          operations.
         - >-
-          Built permission-aware outbound workflows reaching ~500 customer records per day,
-          capturing intent, follow-up timing, opt-outs, and call scheduling before routing
-          higher-intent leads to humans.
+          **Built permission-aware outbound workflows** reaching ~500 customer records per
+          day, capturing intent, follow-up timing, opt-outs, and call scheduling before
+          routing higher-intent leads to humans.
         - >-
-          Designed a human-in-the-loop telesales model that enabled 2 representatives to
-          focus on ~20 qualified leads per day instead of broad cold calling, concentrating
-          human effort on consultative conversion.
+          **Designed a human-in-the-loop model** that let 2 representatives work ~20
+          qualified leads per day instead of broad cold calling, concentrating human effort
+          on consultative conversion.
 
     - key: pashouses
       company: Pashouses
@@ -105,30 +143,34 @@
         property visits from ~10-15 to ~70 and booking rate from ~5% to ~20%.
       bullets:
         - >-
-          Led omnichannel product growth and CRM for a high-trust, high-consideration
-          home-ownership marketplace, managing customer journeys, pipeline stages, and
-          service workflows through Salesforce and Zendesk.
+          **Led omnichannel product growth and CRM** for a high-trust, high-consideration
+          marketplace, managing customer journeys, pipeline stages, and service workflows
+          through Salesforce and Zendesk.
         - >-
-          Piloted and scaled a staged 'show-unit' merchandising model for acquired homes,
-          increasing monthly property visits from ~10-15 to ~70 and booking rate from ~5%
-          to ~20%; designed modular furniture layouts that could be sold with the home or
-          redeployed across similar inventory.
+          **Piloted and scaled a staged "show-unit" merchandising model** for acquired
+          homes, increasing monthly property visits from ~10–15 to ~70 and booking rate from
+          ~5% to ~20%; designed modular furniture layouts that could be sold with the home
+          or redeployed across similar inventory.
         - >-
-          Launched referral and community-led growth programs to expand property supply and
-          create new transaction opportunities, partnering closely with commercial and
-          operations teams.
+          **Led KPRPAS, a mortgage-transfer product**, orchestrating multi-party journeys
+          across customers, banks, Product, Operations, and commercial teams for a regulated
+          financial product with external approval dependencies.
         - >-
-          Led KPRPAS, a mortgage-transfer product, orchestrating multi-party customer
-          journeys across customers, banks, Product, Operations, and commercial teams.
+          **Ran messaging tests** across email and WhatsApp broadcast to re-engage prior
+          visitors and move stalled pipeline, using the results to shape how listings and
+          financing options were positioned to different buyer segments.
         - >-
-          Partnered with Product, Engineering, and banking partners to streamline approval,
-          payment, and document flows, turning operational bottlenecks into product and
-          growth requirements.
+          **Launched referral and community-led growth programs** to expand supply and
+          create new transaction opportunities.
+        - >-
+          **Partnered with Product, Engineering, and banking partners** to streamline
+          approval, payment, and document flows, turning operational bottlenecks into
+          product and growth requirements.
 
     - key: bae
       company: BAE
       url: https://baeworld.id
-      title: Growth Advisor, Part‑Time
+      title: Growth Advisor (Part-time)
       start: Jul 2023
       end: Nov 2023
       location: Jakarta, Indonesia
@@ -138,31 +180,33 @@
         experiments.
       bullets:
         - >-
-          Advised founders on growth strategy, unit economics, funnel performance, customer
+          **Advised founders on growth strategy**, unit economics, funnel performance,
           segmentation, acquisition priorities, and early go-to-market experiments.
         - >-
-          Built P&L analyses and identified practical growth levers across acquisition,
-          pricing, marketplace supply, and conversion.
+          **Built P&L analyses** identifying levers across acquisition, pricing, marketplace
+          supply, and conversion.
 
     - key: universitas-indonesia
       company: Universitas Indonesia
       title: Facilitator & Data Analyst
       start: Jun 2020
       end: Jul 2021
+      location: Indonesia
       summary: >-
         Built predictive analytics projects in Python, including a deep-learning image
         classifier and a sentiment model.
       bullets:
         - >-
-          Built predictive analytics projects in Python, including a deep-learning image
-          classifier with 80% multi-class accuracy and a sentiment model across 2,680
-          records to predict behavioral outcomes.
+          **Built predictive analytics projects in Python**, including a deep-learning image
+          classifier at 80% multi-class accuracy and a sentiment model across 2,680 records
+          predicting behavioral outcomes.
 
     - key: desa-emas
       company: Desa Emas Indonesia
       title: Product Manager
       start: Dec 2019
       end: Jun 2020
+      location: Indonesia
       context: >-
         Regional enterprise supporting village economic development, associated with
         Indonesia's National Economic and Industry Committee ecosystem.
@@ -171,9 +215,30 @@
         community stakeholders.
       bullets:
         - >-
-          Led cross-functional product development across government, enterprise, and
+          **Led cross-functional product development** across government, enterprise, and
           community stakeholders, using user research, market intelligence, and
           partnership-led acquisition to guide product and growth decisions.
+
+    # On the career map only. Fadlan left it off the CV, page and PDF both: recent roles only.
+    - key: alien
+      onCv: false
+      company: ALIEN Design Consultant
+      title: Junior Architect, Project Pitching Division
+      start: Sep 2019
+      end: Mar 2020
+      location: Jakarta, Indonesia
+      context: Architecture consultancy of about 60 people.
+      summary: >-
+        Led individual pitch projects in a team of six, developing architectural concepts
+        from user and market research.
+      bullets:
+        - >-
+          **Led individual projects** and supported the Senior Architect within a six-person
+          project pitching team.
+        - >-
+          **Developed architectural concepts** grounded in user research and market research.
+        - >-
+          **Applied an Agile framework** to the production of architectural designs.
 
   education:
     - institution: Universitas Indonesia
@@ -181,7 +246,7 @@
       year: Aug 2019
       detail: >-
         Outstanding Student of Entrepreneurship, Department of Architecture, 2018;
-        Finalist, Engineering Student Creativity Program — Entrepreneurship, 2018.
+        Finalist, Engineering Student Creativity Program (Entrepreneurship), 2018.
 
   certifications:
     - IBM Data Science Professional Certificate
@@ -192,18 +257,26 @@
     - Glide Certification
 
   tools:
-    - group: CRM & Automation
+    - group: Lifecycle & CRM
       items: [HubSpot, Wati.io / WhatsApp Business API, Salesforce, Zendesk]
-    - group: Analytics & BI
-      items: [SQL, BigQuery, Looker Studio, Amplitude, Metabase, Tableau, Google Analytics]
-    - group: Growth Methods
+    - group: Product analytics
+      items: [PostHog, Amplitude, Google Analytics]
+    - group: Data & BI
+      items: [SQL, BigQuery, Looker Studio, Metabase, Tableau]
+    # Not in the PDF. Asked for on the page; both built the first Taktis product.
+    - group: Low-code
+      items: [Make.com, Glide]
+    - group: Methods
       items:
-        - Experimentation
-        - Cohort and funnel analysis
+        - Event tracking specification
+        - Experimentation and A/B testing
+        - Messaging and creative testing
+        - Cohort, retention, and funnel analysis
+        - Session replay diagnosis
+        - MECE diagnosis
         - Segmentation
-        - Lifecycle marketing
+        - Lifecycle journey design
         - Lead scoring
-        - Event tracking
 
   languages:
     - Bahasa Indonesia (Native)

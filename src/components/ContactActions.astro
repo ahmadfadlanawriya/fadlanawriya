@@ -8,11 +8,16 @@ import { getProfile } from '../lib/content';
  * Missing values render a VISIBLE pending marker rather than a plausible fake.
  * PRODUCT.md forbids inventing contact details, and the schema makes these optional
  * so that rule is enforced structurally rather than by discipline.
+ *
+ * `button` makes the CV a full-width button, for the top of /cv.
  */
+interface Props { button?: boolean }
+const { button = false } = Astro.props;
 const { data } = await getProfile();
 const { email, linkedin, cv } = data;
+const updated = cv && `Updated ${cv.updated}${cv.sizeLabel ? ` \u00b7 ${cv.sizeLabel}` : ''}`;
 ---
-<ul class="contact-actions">
+<ul class:list={['contact-actions', { 'with-button': button }]}>
   <li>
     {
       email ? (
@@ -33,10 +38,18 @@ const { email, linkedin, cv } = data;
   </li>
   <li>
     {
-      cv ? (
+      cv && button ? (
+        <Fragment>
+          <a class="button primary" href={cv.href} target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.500 8 10l3.500-3.500M2.500 10.500v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" /></svg>
+            Download CV (PDF)
+          </a>
+          <span class="hint">{updated}</span>
+        </Fragment>
+      ) : cv ? (
         <a href={cv.href} target="_blank" rel="noopener">
           Download CV (PDF)
-          <span class="hint">Updated {cv.updated}{cv.sizeLabel ? ` \u00b7 ${cv.sizeLabel}` : ''}</span>
+          <span class="hint">{updated}</span>
         </a>
       ) : (
         <span class="pending">CV download &mdash; pending</span>
@@ -75,20 +88,26 @@ const { email, linkedin, cv } = data;
     font-size: var(--font-size-micro);
     font-weight: 700;
     letter-spacing: var(--tracking-sign);
-    text-transform: uppercase;
     color: var(--color-ink-quiet);
     margin-block-start: var(--spacing-2xs);
   }
 
+  .with-button { gap: var(--spacing-md) clamp(var(--spacing-md), 4vw, var(--spacing-xl)); max-width: var(--cta-width); }
+  .with-button li { font-size: clamp(var(--font-size-meta), 2.2vw, var(--font-size-body)); font-weight: 600; }
+  .with-button a[href^='mailto:'] { font-size: inherit; }
+  .with-button li:last-child { flex-basis: 100%; text-align: center; }
+  .with-button .button { display: flex; color: var(--color-ground); }
+  .with-button .hint { margin-block-start: var(--spacing-xs); font-weight: 400; }
+  .button svg { width: 1.125em; height: 1.125em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
   /*
-   * An unsupplied value is stated as missing, never faked. Dashed, in the interchange
-   * colour: the line is drawn but the connection is not yet made.
+   * An unsupplied value is stated as missing, never faked: dashed and red.
    */
   .pending {
     font-size: var(--font-size-meta);
     font-weight: 700;
-    color: var(--color-interchange);
-    border-bottom: 2px dashed var(--color-interchange);
+    color: var(--color-pending);
+    border-bottom: 2px dashed var(--color-pending);
     padding-block-end: var(--spacing-2xs);
   }
 </style>

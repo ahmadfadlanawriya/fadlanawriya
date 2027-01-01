@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { FLOW_ICONS } from './data/flow-icons';
 
 /**
  * profile — identity atoms in frontmatter, positioning prose in the body.
@@ -51,7 +52,19 @@ const work = defineCollection({
     headline: z.string(),
     dek: z.string(),
     stack: z.array(z.string()).default([]),
-    order: z.number().int().default(100),
+    /** Figures the body already states. `label` and `sublabel` say what they count and when. */
+    kpis: z
+      .array(z.object({ value: z.string(), label: z.string(), sublabel: z.string() }))
+      .length(3),
+    flow: z.object({
+      nodes: z.array(z.object({ title: z.string(), icon: z.enum(FLOW_ICONS) })).length(3),
+      caption: z.string(),
+    }),
+    /**
+     * Short pill labels, keyed by the exact `##` heading. A heading without one is short
+     * enough to be the pill itself. The build throws on a key that matches no heading.
+     */
+    sectionLabels: z.record(z.string(), z.string()).default({}),
     draft: z.boolean().default(false),
   }),
 });
@@ -60,6 +73,8 @@ const cvRole = z.object({
   key: z.string(),
   company: z.string(),
   title: z.string(),
+  /** False for a role that is on the career map but left off the CV. */
+  onCv: z.boolean().default(true),
   start: z.string(),
   end: z.string().default('Present'),
   location: z.string().optional(),
@@ -68,7 +83,19 @@ const cvRole = z.object({
   /** One line. Powers the compact density on / versus the full list on /cv. */
   summary: z.string().optional(),
   context: z.string().optional(),
+  /** `**bold**` marks the lead-in on /cv, where the first two are always on show. */
   bullets: z.array(z.string()).default([]),
+  /** A business line with a building of its own (Taktis). `key` is the building's id. */
+  lines: z
+    .array(
+      z.object({
+        key: z.string(),
+        url: z.url().optional(),
+        context: z.string().optional(),
+        bullets: z.array(z.string()).min(1),
+      }),
+    )
+    .default([]),
 });
 
 /**

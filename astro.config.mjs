@@ -2,7 +2,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
 export default defineConfig({
-  // Domain is intended but not yet purchased. Only affects canonical + absolute OG URLs.
+  // Only affects canonical + absolute OG URLs.
   site: 'https://www.fadlanawriya.id',
   integrations: [mdx()],
   redirects: {
@@ -11,16 +11,25 @@ export default defineConfig({
   },
   fonts: [
     {
-      // Overpass derives from Highway Gothic (FHWA road signage) — the lettering of the
-      // wayfinding world this design commits to. One face carries the whole system, the
-      // way a transit network uses a single face.
+      // Carries nearly all of the text. Both faces are self-hosted by Astro at build time.
       provider: fontProviders.google(),
-      name: 'Overpass',
+      name: 'Inter',
       cssVariable: '--font-sans',
-      weights: ['400', '600', '700', '900'],
+      weights: ['400', '500', '600', '700'],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+      optimizedFallbacks: true,
+    },
+    {
+      // Labels, index pills and headline figures on case studies. Downloaded only where used.
+      provider: fontProviders.google(),
+      name: 'JetBrains Mono',
+      cssVariable: '--font-mono',
+      weights: ['500', '700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['monospace'],
       optimizedFallbacks: true,
     },
   ],
