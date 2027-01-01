@@ -1,0 +1,30 @@
+# Protection headers and the missing-page screen, read by Hostinger's web server. Astro copies this file into dist/.
+# The preview server ignores it. CLAUDE.md says how to test a change.
+
+# Without this line Hostinger shows its own page for a missing address.
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  # Always HTTPS, remembered by the browser for a year.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # No other site may show these pages inside its own.
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+  # What a page may load: this site, plus Google Tag Manager and Analytics. A new tag from any
+  # other company is blocked until its address is added here. 'unsafe-inline' is for the small
+  # scripts and styles Astro writes into the page.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com/g/collect; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+
+  # Browsers draw a PDF with their own viewer, which a page policy can break.
+  <FilesMatch "\.pdf$">
+    Header always unset Content-Security-Policy
+  </FilesMatch>
+</IfModule>
+
+# Hostinger clones this folder with git. It blocks .git itself; this is the second lock.
+<IfModule mod_alias.c>
+  RedirectMatch 404 "/\.git"
+</IfModule>
