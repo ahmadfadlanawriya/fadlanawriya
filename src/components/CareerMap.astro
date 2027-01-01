@@ -1,0 +1,590 @@
+---
+/**
+ * The career map: eight buildings on an isometric city.
+ *
+ * Each building is one button. Hover or focus previews its card, click pins it. The same
+ * card markup is a floating card on wide screens and a bottom sheet on narrow ones. Card
+ * follows button in the DOM so Tab moves from a building into its card. On a phone the rows
+ * of JourneyList open the same sheets.
+ *
+ * Without JavaScript the map is a picture and JourneyList carries everything.
+ */
+import Arrow from './Arrow.astro';
+import Tenure from './Tenure.astro';
+import { mapImage, type JourneyStop } from '../data/journey';
+
+interface Props { stops: JourneyStop[] }
+const { stops } = Astro.props;
+const small = mapImage('base-1280');
+const large = mapImage('base-2400');
+---
+<div class="map" data-map>
+  <div class="viewport" data-viewport>
+    <div class="stage">
+      <img
+        class="base"
+        src={small.src}
+        srcset={`${small.src} 1280w, ${large.src} 2400w`}
+        sizes="(min-width: 48rem) 90vw, 60rem"
+        width={large.width}
+        height={large.height}
+        alt=""
+        fetchpriority="high"
+      />
+      <div class="veil"></div>
+      {stops.map((stop) => (
+        <>
+          <div
+            class:list={['building', { first: stop.number === '01', central: stop.id === 'broom' }]}
+            data-building={stop.id}
+            style={`--left:${stop.at.left}%;--top:${stop.at.top}%;--width:${stop.at.width}%;--depth:${stop.depth};--outline:polygon(${stop.outline})`}
+          >
+            <div class="art">
+              <img class="glow" src={stop.image.src} width={stop.image.width} height={stop.image.height} alt="" />
+              <img src={stop.image.src} width={stop.image.width} height={stop.image.height} alt="" />
+            </div>
+            <button type="button" class="hit" aria-expanded="false" aria-controls={`card-${stop.id}`} aria-label={`${stop.company}, ${stop.title}`} />
+            <span class="pin" aria-hidden="true">{stop.number}</span>
+          </div>
+
+          <div class="card" id={`card-${stop.id}`} data-card={stop.id} role="group" aria-label={stop.company} tabindex="-1">
+            <div class="card-top" data-grip>
+              <span class="badge">{stop.number} &middot; {stop.badge}</span>
+              <button type="button" class="close" data-close aria-label="Close">
+                <svg viewBox="0 0 16 16" width="16" height="16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+              </button>
+            </div>
+            <p class="company">{stop.company}</p>
+            <p class="title">{stop.title}</p>
+            <p class="period">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" /></svg>
+              <Tenure stop={stop} />
+            </p>
+            <p class="summary">{stop.summary}</p>
+            {stop.studies.length > 0 && (
+              <div class="reads">
+                {stop.studies.map((s) => (
+                  <a class="button primary" href={`/work/${s.id}`} aria-label={`Read more: ${s.headline}`}>
+                    {s.label ?? 'Read more'} <Arrow />
+                  </a>
+                ))}
+              </div>
+            )}
+            <div class="steps">
+              <button type="button" data-step="-1"><span class="back"><Arrow /></span> Prev</button>
+              <span>{stop.number.replace(/^0/, '')} of {stops.length}</span>
+              <button type="button" data-step="1">Next <Arrow /></button>
+            </div>
+          </div>
+        </>
+      ))}
+    </div>
+  </div>
+  <p class="hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg>
+    Swipe and tap a building
+  </p>
+</div>
+
+<style>
+  .map { position: relative; }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+    /* as wide as the page, or as tall as the space under the header band allows */
+    width: min(100%, max(var(--map-min-height), 100svh - var(--band-height)) * 1.85);
+  }
+
+  .base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* fades into the page, so a narrower map never shows an edge */
+    mask-image:
+      linear-gradient(to right, transparent, black 9%, black 91%, transparent),
+      linear-gradient(to bottom, transparent, black 9%, black 93%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* the wrapper is a plain box: only the traced outline and the pin take the pointer */
+  .building {
+    position: absolute;
+    left: var(--left);
+    top: var(--top);
+    width: var(--width);
+    z-index: var(--depth);
+    pointer-events: none;
+  }
+  .art {
+    position: relative;
+    transform-origin: 50% 90%;
+    transition: transform var(--duration-move) var(--ease-out);
+  }
+  .art img { width: 100%; height: auto; }
+  .art .glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    filter: var(--glow);
+    transition: opacity var(--duration-move) var(--ease-out);
+  }
+
+  .hit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    clip-path: var(--outline);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pin {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: var(--pin-size);
+    height: var(--pin-size);
+    border: 2px solid var(--color-ground);
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-ground);
+    font-size: var(--font-size-micro);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transform: translate(-50%, -70%);
+    pointer-events: auto;
+    cursor: pointer;
+    transition: background var(--duration-quick) var(--ease-out);
+  }
+  /* the finger's target is larger than the pin it sees */
+  .pin::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--pin-size) - var(--touch-target)) / 2 - 2px);
+    border-radius: inherit;
+  }
+
+  /* --- one building active --- */
+  /* a white veil under the active building; fading each one would show the roads through it */
+  .veil {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    background: var(--color-ground);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-move) var(--ease-out);
+  }
+  .map[data-active] .veil { opacity: 0.5; }
+  .building[data-on] { z-index: 10; }
+  .building[data-on] .art { transform: scale(1.04); }
+  .building[data-on] .glow { opacity: 1; }
+  .building[data-on] .pin { background: var(--color-route); }
+  .building:has(.hit:focus-visible) .pin { outline: var(--route-stroke) solid var(--color-route); outline-offset: 3px; }
+
+  /* --- one signal, before the first interaction --- */
+  .first .pin::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-route);
+    animation: pulse var(--duration-pulse) var(--ease-out) infinite;
+  }
+  .map[data-touched] .pin::after { content: none; }
+  @keyframes pulse {
+    from { transform: scale(1); opacity: 0.6; }
+    70%, to { transform: scale(2); opacity: 0; }
+  }
+
+  /* --- the card --- */
+  .card {
+    position: absolute;
+    z-index: 30;
+    left: var(--card-x, 0);
+    top: var(--card-y, 0);
+    width: var(--card-width);
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-card-rule);
+    border-radius: var(--radius-plate);
+    background: var(--color-card);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-card);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(var(--spacing-xs));
+    transition: opacity var(--duration-quick) var(--ease-out), transform var(--duration-move) var(--ease-out), visibility 0s var(--duration-quick);
+  }
+  .card:focus { outline: none; }
+  .card[data-open] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; min-height: var(--spacing-lg); }
+  .close {
+    display: grid;
+    place-items: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    margin: calc(var(--spacing-sm) * -1);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+  }
+  .close:hover { color: var(--color-ink); }
+  .company {
+    margin-block-start: var(--spacing-sm);
+    font-size: var(--font-size-body);
+    font-weight: 700;
+    line-height: var(--line-height-snug);
+  }
+  .title { font-size: var(--font-size-meta); font-weight: 500; line-height: var(--line-height-snug); }
+  .period {
+    margin-block-start: var(--spacing-2xs);
+    font-size: var(--font-size-small);
+    color: var(--color-ink-muted);
+  }
+  .summary {
+    margin-block-start: var(--spacing-sm);
+    padding-block-start: var(--spacing-sm);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--font-size-meta);
+    line-height: 1.5;
+    color: var(--color-ink-quiet);
+  }
+  .reads { display: grid; gap: var(--spacing-xs); margin-block-start: var(--spacing-md); }
+  .steps, .hint, .period svg { display: none; }
+
+  @media (max-width: 47.99rem) {
+    .viewport {
+      overflow-x: auto;
+      overflow-y: hidden;
+      /* headroom, or the clipping cuts the tower's pin */
+      padding-block-start: var(--spacing-xs);
+      margin-block-start: calc(var(--spacing-xs) * -1);
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .viewport::-webkit-scrollbar { display: none; }
+    .stage { width: auto; height: var(--strip-height); }
+    .base { max-width: none; mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent); }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      position: absolute;
+      left: 50%;
+      bottom: var(--spacing-md);
+      z-index: 15;
+      transform: translateX(-50%);
+      padding: var(--spacing-xs) var(--spacing-md);
+      border-radius: var(--radius-pill);
+      background: var(--color-card);
+      box-shadow: var(--shadow-card), 0 0 0 1px var(--color-rule);
+      color: var(--color-ink-quiet);
+      font-size: var(--font-size-small);
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity var(--duration-move) var(--ease-out);
+    }
+    .hint svg { flex: none; }
+    .map[data-touched] .hint { opacity: 0; }
+
+    .card {
+      position: fixed;
+      inset: auto 0 0;
+      width: auto;
+      padding: 0 var(--page-gutter) calc(var(--spacing-md) + env(safe-area-inset-bottom));
+      border-width: 1px 0 0;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      opacity: 1;
+      transform: translateY(100%);
+      transition: transform var(--duration-move) var(--ease-out), visibility 0s var(--duration-move);
+    }
+    .card[data-open] { transform: none; }
+    .card[data-dragging] { transition: none; }
+    .card-top { position: relative; padding-block-start: var(--spacing-lg); touch-action: none; }
+    .card-top::before {
+      content: '';
+      position: absolute;
+      top: var(--spacing-xs);
+      left: 50%;
+      width: var(--grip-width);
+      height: var(--spacing-2xs);
+      border-radius: var(--radius-pill);
+      background: var(--color-rule-strong);
+      transform: translateX(-50%);
+    }
+    .period { display: flex; align-items: center; gap: var(--spacing-2xs); }
+    .period svg { display: block; flex: none; }
+    .steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-start: var(--spacing-xs);
+      font-size: var(--font-size-small);
+      color: var(--color-ink-muted);
+    }
+    .steps button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      min-width: var(--touch-target);
+      min-height: var(--touch-target);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-ink);
+      font-size: var(--font-size-meta);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .steps button:last-child { justify-content: flex-end; }
+    .steps .back { display: inline-flex; transform: scaleX(-1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .building[data-on] .art { transform: none; }
+    .card, .card[data-open] { transform: none; }
+    .card:not([data-open]) { opacity: 0; }
+    .first .pin::after { content: none; }
+  }
+</style>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  if (map) {
+    const viewport = map.querySelector<HTMLElement>('[data-viewport]')!;
+    const stage = viewport.firstElementChild as HTMLElement;
+    const buildings = [...map.querySelectorAll<HTMLElement>('[data-building]')];
+    const narrow = matchMedia('(max-width: 47.99rem)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const behavior = () => (calm.matches ? 'instant' : 'smooth') as ScrollBehavior;
+
+    const cardOf = (b: HTMLElement) => map.querySelector<HTMLElement>(`[data-card="${b.dataset.building}"]`)!;
+    const hitOf = (b: HTMLElement) => b.querySelector<HTMLButtonElement>('.hit')!;
+    const rowOf = (b: HTMLElement) => document.querySelector<HTMLButtonElement>(`[data-row="${b.dataset.building}"]`)!;
+    /** On a phone showing the list, the map is hidden and the rows stand in for the buildings. */
+    const listed = () => narrow.matches && map.closest<HTMLElement>('[data-view]')?.dataset.view === 'list';
+    const setExpanded = (b: HTMLElement, open: boolean) => {
+      for (const el of [hitOf(b), rowOf(b)]) el.setAttribute('aria-expanded', String(open));
+    };
+
+    let active: HTMLElement | null = null;
+    let pinned = false;
+    let leaving = 0;
+    let returning: HTMLElement | null = null;
+
+    /** Beside the building, on the side with room, kept inside the visible page and map. */
+    function place(b: HTMLElement) {
+      const card = cardOf(b);
+      const s = stage.getBoundingClientRect();
+      const r = b.getBoundingClientRect();
+      const gap = 12;
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const onRight = r.right + gap + w <= document.documentElement.clientWidth - gap;
+      let x = onRight ? r.right + gap : r.left - gap - w;
+      x = Math.max(gap, x);
+      const top = Math.max(s.top, gap);
+      const bottom = Math.min(s.bottom, innerHeight - gap);
+      const y = Math.max(top, Math.min(r.top + r.height / 2 - h / 2, bottom - h));
+      card.style.setProperty('--card-x', `${x - s.left}px`);
+      card.style.setProperty('--card-y', `${y - s.top}px`);
+    }
+
+    /** Centres the building in the space above its sheet, without scrolling the map away. */
+    function pan(b: HTMLElement) {
+      viewport.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - viewport.clientWidth / 2, behavior: behavior() });
+      const space = innerHeight - cardOf(b).offsetHeight;
+      const r = b.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      const centred = r.top + r.height / 2 - space / 2;
+      // the strip keeps covering the space, bar a sliver above for the tower's pin
+      const top = Math.min(Math.max(centred, s.top - 16), s.bottom - space);
+      scrollTo({ top: scrollY + top, behavior: behavior() });
+    }
+
+    /** Brings a list row into the space between the bar and the sheet, if it is not there. */
+    function reveal(b: HTMLElement) {
+      const bar = document.querySelector('.bar')!.getBoundingClientRect().bottom;
+      const space = innerHeight - cardOf(b).offsetHeight;
+      const r = rowOf(b).getBoundingClientRect();
+      if (r.top >= bar && r.bottom <= space) return;
+      scrollTo({ top: scrollY + r.top + r.height / 2 - (bar + space) / 2, behavior: behavior() });
+    }
+
+    function show(b: HTMLElement, pin: boolean) {
+      clearTimeout(leaving);
+      map!.dataset.touched = '';
+      if (active && active !== b) clear();
+      active = b;
+      pinned = pin;
+      map!.dataset.active = '';
+      b.dataset.on = '';
+      setExpanded(b, true);
+      if (listed()) reveal(b);
+      else if (narrow.matches) pan(b);
+      else place(b);
+      cardOf(b).dataset.open = '';
+    }
+
+    function clear() {
+      clearTimeout(leaving);
+      if (!active) return;
+      delete active.dataset.on;
+      delete cardOf(active).dataset.open;
+      setExpanded(active, false);
+      delete map!.dataset.active;
+      active = null;
+      pinned = false;
+    }
+
+    /** Close, handing focus back if it was inside the card that is going away. */
+    function dismiss() {
+      if (!active) return;
+      const b = active;
+      const inside = cardOf(b).contains(document.activeElement);
+      clear();
+      if (inside && listed()) rowOf(b).focus({ preventScroll: true });
+      else if (inside) {
+        // focus normally previews a building; a dismissal must stay dismissed
+        returning = b;
+        hitOf(b).focus({ preventScroll: true });
+      }
+    }
+
+    /** Pulling or flicking the top of the sheet down closes it; a short pull springs back. */
+    function draggable(card: HTMLElement) {
+      const grip = card.querySelector<HTMLElement>('[data-grip]')!;
+      let from: number | null = null;
+      let pulled = 0;
+      let since = 0;
+      // or a mouse starts the browser's own image drag, which cancels this one
+      grip.addEventListener('mousedown', (e) => e.preventDefault());
+      grip.addEventListener('pointerdown', (e) => {
+        if (!narrow.matches || (e.target as HTMLElement).closest('[data-close]')) return;
+        from = e.clientY;
+        pulled = 0;
+        since = e.timeStamp;
+        card.dataset.dragging = '';
+        grip.setPointerCapture(e.pointerId);
+      });
+      grip.addEventListener('pointermove', (e) => {
+        if (from === null) return;
+        pulled = Math.max(0, e.clientY - from);
+        card.style.transform = `translateY(${pulled}px)`;
+      });
+      const release = (close: boolean) => {
+        if (from === null) return;
+        from = null;
+        delete card.dataset.dragging;
+        card.style.transform = '';
+        if (close) dismiss();
+      };
+      grip.addEventListener('pointerup', (e) => {
+        const flicked = pulled > 24 && pulled / (e.timeStamp - since) > 0.5;
+        release(flicked || pulled > card.offsetHeight / 4);
+      });
+      grip.addEventListener('pointercancel', () => release(false));
+    }
+
+    const leave = () => {
+      if (pinned) return;
+      clearTimeout(leaving);
+      leaving = window.setTimeout(clear, 160);
+    };
+
+    for (const b of buildings) {
+      const card = cardOf(b);
+      for (const el of b.querySelectorAll<HTMLElement>('.hit, .pin')) {
+        el.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse' && !pinned && !narrow.matches) show(b, false);
+        });
+        el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(); });
+        el.addEventListener('click', () => {
+          if (active === b && pinned) dismiss();
+          else show(b, true);
+        });
+      }
+      card.addEventListener('pointerenter', () => clearTimeout(leaving));
+      card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(); });
+
+      hitOf(b).addEventListener('focus', () => {
+        const quiet = returning === b;
+        returning = null;
+        if (quiet) return;
+        if (!narrow.matches && hitOf(b).matches(':focus-visible') && active !== b) show(b, false);
+      });
+      rowOf(b).addEventListener('click', () => {
+        show(b, true);
+        card.focus({ preventScroll: true });
+      });
+      draggable(card);
+      // keyboard focus leaving both the building and its card closes a preview
+      for (const el of [b, card]) {
+        el.addEventListener('focusout', (e) => {
+          const to = e.relatedTarget as Node | null;
+          if (active === b && to && !b.contains(to) && !card.contains(to)) clear();
+        });
+      }
+
+      card.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-close]')) dismiss();
+        const step = target.closest<HTMLElement>('[data-step]');
+        if (step) {
+          const next = buildings[(buildings.indexOf(b) + Number(step.dataset.step) + buildings.length) % buildings.length];
+          show(next, true);
+          cardOf(next).querySelector<HTMLElement>(`[data-step="${step.dataset.step}"]`)?.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dismiss(); });
+    document.addEventListener('click', (e) => {
+      if (active && !(e.target as HTMLElement).closest('.hit, .pin, .card, [data-row]')) clear();
+    });
+    addEventListener('resize', () => { if (active && !narrow.matches) place(active); });
+    narrow.addEventListener('change', () => { clear(); centre(); });
+    viewport.addEventListener('pointerdown', () => { map.dataset.touched = ''; }, { once: true });
+
+    /** The strip opens on Broom: the current role, and the middle of the map. */
+    function centre() {
+      const b = buildings.find((x) => x.classList.contains('central'))!;
+      if (narrow.matches) viewport.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - viewport.clientWidth / 2;
+    }
+    centre();
+    // the toggle re-shows a strip that had no width while hidden
+    map.addEventListener('map:shown', centre);
+    map.addEventListener('map:hidden', clear);
+
+    // "Back to Map" on a case study returns to its building: /?focus=01. Waits for the
+    // homepage's own script, whose first act is to centre the strip.
+    const wanted = new URLSearchParams(location.search).get('focus');
+    const target = buildings.find((b) => b.querySelector('.pin')!.textContent === wanted);
+    if (target) addEventListener('DOMContentLoaded', () => show(target, true));
+  }
+
+  // Tenure in current roles is written at build time; bring it up to date.
+  const now = new Date();
+  for (const el of document.querySelectorAll<HTMLElement>('[data-from]')) {
+    const months = now.getFullYear() * 12 + now.getMonth() - Number(el.dataset.from) + 1;
+    const y = Math.floor(months / 12);
+    const m = months % 12;
+    el.textContent = `\u00b7 ${[y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ')}`;
+  }
+</script>

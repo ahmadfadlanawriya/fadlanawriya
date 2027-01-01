@@ -19,13 +19,13 @@
   ::selection { background: var(--color-selection); color: var(--color-ink); }
 
   :focus-visible {
-    outline: var(--route-stroke) solid var(--color-interchange);
+    outline: var(--route-stroke) solid var(--color-route);
     outline-offset: 3px;
   }
   :focus:not(:focus-visible) { outline: none; }
 
   html {
-    caret-color: var(--color-interchange);
+    caret-color: var(--color-route);
     scrollbar-color: var(--color-rule-strong) var(--color-ground);
     scrollbar-width: thin;
   }

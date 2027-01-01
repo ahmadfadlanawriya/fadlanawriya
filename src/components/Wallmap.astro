@@ -116,8 +116,8 @@ if (isPocket && !isPair) {
 }
 
 /*
- * Network values, not design values. The plate spans the route's field, which caps at
- * 54rem (read-max minus the rail). A compare pair splits that evenly; a pocket pair does
+ * Network values, not design values. The plate outgrows the reading measure, up to
+ * read-max (54rem). A compare pair splits that evenly; a pocket pair does
  * not — the handset renders around 160px, so serving it a half-field derivative is waste.
  * An explicit width is required: without one Astro's fallback `src` is the full-resolution
  * derivative.
@@ -207,20 +207,18 @@ const hasKey = callouts.length > 0 || Boolean(redaction);
    * metadata plate takes it — this block is not the page's own voice, it is something
    * quoted and mounted.
    *
-   * It spans the route's field rather than the reading measure. That is not only for
+   * It outgrows the reading measure. That is not only for
    * legibility; it is what keeps the quoted colours OUT of the reading column, which is
    * where the Achromatic Column Rule bans them. The min() guards the case where the
    * container is missing, so the plate can never outgrow the article's own field.
    */
   .wallmap {
     margin-block: var(--spacing-xl);
-    width: min(
-      calc(100cqi - var(--route-inset, 0px)),
-      calc(var(--read-max) - var(--route-inset, 0px))
-    );
+    width: min(100cqi, var(--read-max));
     max-width: none;
     background: var(--color-sheet);
-    border-top: var(--route-stroke) solid var(--color-route);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-plate);
     padding: var(--spacing-lg);
     --mark-size: calc(var(--tick-size) * 2);
   }

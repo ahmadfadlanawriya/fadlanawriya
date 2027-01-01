@@ -1,0 +1,6 @@
+---
+import type { JourneyStop } from '../data/journey';
+interface Props { stop: JourneyStop }
+const { stop } = Astro.props;
+---
+<span>{stop.start} &ndash; {stop.end}</span> <span class="tenure" data-from={stop.current ? stop.from : undefined}>&middot; {stop.tenure}</span>

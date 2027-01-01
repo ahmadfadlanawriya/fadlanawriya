@@ -1,122 +1,136 @@
 ---
+/**
+ * The CV as a dossier keyed to the career map: one card per building, in the map's order and
+ * with its numbers, each linked to its case study. Roles marked `onCv: false` are left out.
+ */
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ExperienceList from '../components/ExperienceList.astro';
 import ContactActions from '../components/ContactActions.astro';
+import CvSection from '../components/CvSection.astro';
+import RoleCard from '../components/RoleCard.astro';
+import { getJourney, mapImage } from '../data/journey';
 import { getProfile, getCv } from '../lib/content';
 
 const profile = await getProfile();
-const cv = await getCv();
-const { roles, education, certifications, tools, languages } = cv.data;
+const { education, certifications, tools, languages } = (await getCv()).data;
+const stops = (await getJourney()).filter((stop) => stop.onCv);
 ---
 <BaseLayout
   title={`Curriculum Vitae — ${profile.data.name}`}
   description={`Full professional record for ${profile.data.name}: roles, education, certifications and tools.`}
 >
-  <div class="hero">
-    <h1>Curriculum Vitae</h1>
-    <p class="dek">{profile.data.headline}</p>
-    <ContactActions />
+  {/* from scripts/build-cv-map.mjs */}
+  <div class="blueprint" aria-hidden="true">
+    <Image src={mapImage('blueprint')} alt="" widths={[900, 1800]} sizes="(min-width: 48rem) 62vw, 28rem" loading="eager" />
   </div>
 
-  <div class="route terminates">
-    <section class="station interchange zone-layout">
-      <div class="zone"><h2>Experience</h2></div>
-      <div><ExperienceList roles={roles} density="full" /></div>
-    </section>
+  <header>
+    <h1>Curriculum Vitae</h1>
+    <p class="dek">{profile.data.headline}</p>
+    <ContactActions button />
+  </header>
 
-    <section class="station zone-layout">
-      <div class="zone"><h2>Education</h2></div>
-      <ol class="plain">
-        {
-          education.map((e) => (
-            <li>
-              <h3>{e.institution}</h3>
-              <p class="credential">{e.credential}</p>
-              <p class="year sign">{e.year}</p>
-              {e.detail && <p class="detail">{e.detail}</p>}
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+  <CvSection index="01" label="Experience" heading="Professional Experience">
+    <ol class="roles">{stops.map((stop) => <RoleCard stop={stop} />)}</ol>
+  </CvSection>
 
-    <section class="station zone-layout">
-      <div class="zone"><h2>Certifications</h2></div>
+  <div class="pair">
+    <CvSection index="02" label="Education">
+      {education.map((e) => (
+        <div>
+          <h3>{e.institution}</h3>
+          <p>{e.credential}</p>
+          <p class="sign">{e.year}</p>
+          {e.detail && <p class="detail">{e.detail}</p>}
+        </div>
+      ))}
+    </CvSection>
+    <CvSection index="03" label="Certifications">
       <ul class="tags">{certifications.map((c) => <li>{c}</li>)}</ul>
-    </section>
+    </CvSection>
+  </div>
 
-    <section class="station zone-layout">
-      <div class="zone"><h2>Tools &amp; methods</h2></div>
-      <dl class="tools">
-        {
-          tools.map((group) => (
-            <div>
-              <dt class="sign">{group.group}</dt>
-              <dd>
-                <ul class="tags">{group.items.map((i) => <li>{i}</li>)}</ul>
-              </dd>
-            </div>
-          ))
-        }
+  <div class="pair">
+    <CvSection index="04" label="Tools & Methods">
+      <dl>
+        {tools.map((group) => (
+          <div>
+            <dt class="sign">{group.group}</dt>
+            <dd><ul class="tags">{group.items.map((i) => <li>{i}</li>)}</ul></dd>
+          </div>
+        ))}
       </dl>
-    </section>
-
-    <section class="station zone-layout">
-      <div class="zone"><h2>Languages</h2></div>
+    </CvSection>
+    <CvSection index="05" label="Languages">
       <ul class="tags">{languages.map((l) => <li>{l}</li>)}</ul>
-    </section>
+    </CvSection>
   </div>
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-block: var(--spacing-2xl);
-    border-bottom: var(--route-stroke) solid var(--color-route);
-    margin-block-end: var(--spacing-2xl);
-  }
-
-
-
-  .dek {
-    margin-block: var(--spacing-md) var(--spacing-xl);
-    /* steps down on the narrowest phone so the display title keeps a clear lead */
-    font-size: clamp(var(--font-size-meta), 3.4vw, var(--font-size-lead));
-    line-height: var(--line-height-snug);
-    font-weight: 600;
-    max-width: 44ch;
-  }
-
-  .plain > li + li { margin-block-start: var(--spacing-lg); }
-  .credential { font-weight: 700; color: var(--color-route); margin-block-start: var(--spacing-2xs); }
-  .year { margin-block-start: var(--spacing-xs); }
-  .detail { margin-block-start: var(--spacing-sm); color: var(--color-ink-quiet); }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xs) var(--spacing-lg);
-  }
-  .tags li {
-    font-size: var(--font-size-meta);
-    font-weight: 700;
-    position: relative;
-  }
-  .tags li + li::before {
-    content: '';
+  /* out of the flow where it stands, so it can run to the edge of the page behind the text */
+  .blueprint {
     position: absolute;
-    left: calc(var(--spacing-lg) / -2);
-    top: 0.5em;
-    width: var(--route-stroke);
-    height: var(--route-stroke);
-    background: var(--color-route);
+    inset-inline: 0;
+    z-index: -1;
+    max-width: none;
+    /* up to the masthead */
+    margin-block-start: calc(var(--spacing-2xl) * -1);
+    overflow: clip;
+    pointer-events: none;
+  }
+  .blueprint img { width: var(--blueprint-width); max-width: none; margin-block-start: calc(var(--spacing-lg) * -1); margin-inline-start: auto; }
+
+  header { padding-block: var(--spacing-xl) var(--spacing-3xl); }
+  .dek {
+    margin-block: var(--spacing-md) var(--spacing-lg);
+    font-size: var(--font-size-lead);
+    line-height: var(--line-height-snug);
+    max-width: 40ch;
   }
 
-  .tools { display: grid; gap: var(--spacing-lg); }
-  .tools > div { display: grid; gap: var(--spacing-xs); }
+  .roles { display: grid; gap: var(--spacing-md); }
 
-  /* once items wrap, a trailing mark reads as attached to nothing: the gap separates */
-  @media (max-width: 40rem) {
-    .tags { gap: var(--spacing-xs) var(--spacing-md); }
-    .tags li:not(:last-child)::after { display: none; }
+  .pair { display: grid; gap: var(--spacing-xl); margin-block-start: var(--spacing-xl); }
+  .pair p { font-size: var(--font-size-meta); }
+  .pair h3 { font-size: var(--font-size-body); letter-spacing: 0; }
+  .pair .sign { margin-block-start: var(--spacing-2xs); font-size: var(--font-size-small); }
+  .pair .detail { margin-block-start: var(--spacing-xs); color: var(--color-ink-quiet); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
+  .tags li {
+    padding: var(--spacing-2xs) var(--spacing-sm);
+    border: 1px solid var(--color-rule-navy);
+    border-radius: var(--radius-pill);
+    background: var(--color-ground);
+    font-size: var(--font-size-small);
+    font-weight: 500;
+  }
+  dl { display: grid; gap: var(--spacing-md); }
+  dd { margin-block-start: var(--spacing-xs); }
+
+  @media (min-width: 48rem) {
+    .roles { grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); }
+    /* an odd one out takes the whole row rather than leave a hole */
+    .roles > :global(.role:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+    /* a card beside an opened one keeps its own height */
+    .roles > :global(.role:nth-child(even):has([open])),
+    .roles > :global(.role:nth-child(odd):has(+ .role [open])),
+    .roles > :global(.role:nth-child(odd):has([open]) + .role) { align-self: start; }
+    .pair { grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-block-start: calc(var(--spacing-xl) + var(--spacing-xs)); }
+  }
+
+  @media print { .blueprint { display: none; } }
+
+  @media (max-width: 47.99rem) {
+    /* the text runs the full width here, so the map keeps to the corner and stays faint beneath it */
+    .blueprint img {
+      margin-inline-end: calc(var(--spacing-2xl) * -1);
+      margin-block-start: calc(var(--spacing-sm) * -1);
+      opacity: 0.7;
+      mask-image: linear-gradient(75deg, transparent 42%, black 88%);
+    }
+    header { padding-block: 0 var(--spacing-xl); }
+    .dek { margin-block: var(--spacing-sm) var(--spacing-md); font-size: var(--font-size-meta); line-height: 1.5; }
   }
 </style>
