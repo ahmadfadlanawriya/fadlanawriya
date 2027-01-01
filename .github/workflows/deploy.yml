@@ -7,8 +7,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Two jobs, so that npm packages never run where the repository can be written to. `build` runs
+# them with read-only access; `publish` can write, and runs nothing but git.
+# Actions are pinned to a commit, because a tag can be moved to different code.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: deploy
@@ -18,19 +21,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: 22
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ^22.23.4   # the oldest Node that Astro 7.5 accepts
           cache: npm
 
       # npm ci respects the satteri 0.10.5 override (0.10.4 pins an arm64 binding
       # that was never published) and pulls Linux sharp binaries for the image
       # pipeline. sharp is a direct dependency here precisely so --no-optional or a
       # platform switch cannot silently remove it.
+      # No package here needs an install script, and they are the usual way in for a hacked one.
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build
         env:
@@ -41,9 +47,29 @@ jobs:
       - name: Verify output
         run: |
           test -f dist/index.html || { echo "::error::dist/index.html missing"; exit 1; }
+          test -f dist/.htaccess || { echo "::error::dist/.htaccess missing"; exit 1; }
           pages=$(find dist -name '*.html' | wc -l)
           echo "Built $pages pages"
           test "$pages" -ge 8 || { echo "::error::expected at least 8 pages, got $pages"; exit 1; }
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site
+          path: dist
+          include-hidden-files: true   # .htaccess
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site
+          path: dist
 
       # Hand-rolled rather than a third-party action: fewer moving parts, nothing
       # extra to trust. An orphan history is force-pushed each build, so the deploy
@@ -51,6 +77,7 @@ jobs:
       - name: Publish to deploy branch
         run: |
           cd dist
+          test -f index.html && test -f .htaccess
           git init -q -b deploy
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
