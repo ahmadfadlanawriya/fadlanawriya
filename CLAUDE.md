@@ -139,9 +139,11 @@ These cost real time to find. None are obvious from reading the code.
 - **Consent defaults to denied** for all four storage types. The site pushes those defaults,
   but the GTM tag must be set to *require* `analytics_storage` in its Consent Settings or it
   fires regardless and the banner is decorative. That switch is invisible from this repo.
-  Verify by request parameter, not GA4 Realtime: before consent the GA4 request should carry
-  `gcs=G100`, after Allow `gcs=G111`. A tag that never fires and a tag correctly blocked by
-  consent look identical in Realtime.
+- **The GTM tag needs two triggers:** Initialization - All Pages, and a Custom Event named
+  `consent_granted`, which `ConsentBanner.astro` pushes on Allow. GTM checks consent only when a
+  trigger fires, so without the second one a visitor is not counted until their next page.
+  Verify in the network panel, not GA4 Realtime: no GA4 request before Allow, and one with
+  `gcs=G101` or `gcs=G111` after it.
 - **The `<noscript>` GTM iframe is omitted deliberately.** It would fire the container for
   visitors with no JavaScript, who have no way to consent. Don't add it back.
 
