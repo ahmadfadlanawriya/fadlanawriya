@@ -153,6 +153,9 @@ These cost real time to find. None are obvious from reading the code.
   `node scripts/build-share-images.mjs <favicon.jpeg> <web-preview.jpeg>` from Fadlan's two drawings,
   kept outside the repo. Tabs get a crop of the head, because the full drawing is unreadable at 16px.
   Apps cache a share card by its address, so give a new one a new file name and update `Seo.astro`.
+- **`/sitemap.xml`** — built by `src/pages/sitemap.xml.ts` from the page files and the case studies, so a
+  new page joins by itself. `robots.txt` points to it. Search Console holds `fadlanawriya.id` as a Domain
+  property, verified by a TXT record at Hostinger that must stay.
 - **The homepage's search and preview text** is `description` in `profile.md`, at most 160 characters.
 
 - **`src/assets/avatar/*.webp`** — the footer avatar as two layers, body and hand, written by
@@ -170,5 +173,4 @@ These cost real time to find. None are obvious from reading the code.
 - Taktis is the only case study without a capture.
 - The CV page has a Taktis card, and lists Make.com and Glide as tools. The CV PDF has neither.
 - `fadlanawriya.id` is live on Hostinger and expires on 8 September 2027.
-- The published GTM container (version 1) held no tags on 1 January 2027, so GA4 recorded nothing.
 - Six npm advisories remain, all through Astro's `svgo`, with no fix in range. Build-time only.
