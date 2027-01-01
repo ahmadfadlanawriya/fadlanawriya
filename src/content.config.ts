@@ -15,6 +15,8 @@ const profile = defineCollection({
   schema: z.object({
     name: z.string(),
     headline: z.string(),
+    /** For search results and link previews. Google cuts it at about 160 characters. */
+    description: z.string().max(160),
     location: z.string().optional(),
     email: z.email().optional(),
     linkedin: z.url().optional(),

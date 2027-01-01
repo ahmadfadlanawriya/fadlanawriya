@@ -126,8 +126,8 @@ These cost real time to find. None are obvious from reading the code.
 - **The workflow is two jobs for security.** npm packages run only in `build`, which cannot write to
   the repository. Keep `contents: write` in `publish`, and never run npm there. Actions are pinned to
   commits. Astro 7.5 needs Node 22.23.4 or later.
-- **`public/.htaccess` sets the security headers and the 404 page** on Hostinger. `npm run preview` ignores it, so test a
-  change behind Apache (`/usr/sbin/httpd` on a Mac, `AllowOverride All`). Its content policy allows
+- **`public/.htaccess` sets the security headers and the 404 page** on Hostinger. `npm run preview`
+  ignores it, so test a change behind Apache (`/usr/sbin/httpd` on a Mac, `AllowOverride All`). Its content policy allows
   only this site, GTM and GA4: any other script, font, image or embed is blocked until its host is
   added. GA4 sends hits to `www.google.com/g/collect` as well as its own hosts.
 - **Analytics:** GTM container `GTM-5W9MJKST`, feeding GA4 property `G-BMBG4PG5ML`. The
@@ -147,24 +147,11 @@ These cost real time to find. None are obvious from reading the code.
 
 ## Artifacts that are generated, not authored
 
-- **`public/og.png`** — the share card, rendered from `src/pages/og.astro` and captured at
-  1200x630. It is committed, so CI never needs Chrome. Regenerate after changing the
-  headline or the map:
-
-  ```
-  npm run build && npm run preview       # note the port it reports
-  node .impeccable/tools/cdp.mjs '[{"url":"http://localhost:4321/og/","width":1200,"height":630,"out":"public/og.png"}]'
-  npm run build                          # second pass copies og.png into dist/
-  ```
-
-  **Capture from the preview server, never the dev server.** A stray `npm run dev` will
-  hold port 4321 and inject the Astro dev toolbar into the bottom of the card — it renders
-  and looks almost right. Assert `document.fonts.check('700 52px Inter')` in the same
-  run: a fallback font would go unnoticed.
-
-  `/og` carries `<meta name="robots" content="noindex">` and is deliberately **not**
-  disallowed in `robots.txt` — a disallowed URL cannot be crawled, so the `noindex` would
-  never be read, and the page could still surface as a bare URL.
+- **`public/share-card.jpg`, `favicon.ico`, `icon-192.png` and `apple-touch-icon.png`** — written by
+  `node scripts/build-share-images.mjs <favicon.jpeg> <web-preview.jpeg>` from Fadlan's two drawings,
+  kept outside the repo. Tabs get a crop of the head, because the full drawing is unreadable at 16px.
+  Apps cache a share card by its address, so give a new one a new file name and update `Seo.astro`.
+- **The homepage's search and preview text** is `description` in `profile.md`, at most 160 characters.
 
 - **`src/assets/avatar/*.webp`** — the footer avatar as two layers, body and hand, written by
   `node scripts/build-avatar.mjs <avatar.webp>` from Fadlan's 2000px cutout, kept outside the repo.
