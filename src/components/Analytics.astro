@@ -6,10 +6,9 @@
  * is not zero-JS. It is gated twice: on PROD, so local development never pollutes the
  * property, and on the container ID being present, so a clone without one ships nothing.
  *
- * Consent defaults to DENIED for every storage type. GTM still loads, which is the whole
- * point of Consent Mode: a visitor who never answers still produces cookieless pings, so
- * pageviews and referrers are counted without a single cookie or identifier. Only after
- * an explicit yes does analytics_storage flip to granted.
+ * Consent defaults to DENIED for every storage type. GTM still loads, but its Analytics tag
+ * is set to require analytics_storage, so nothing is sent until an explicit yes. The banner
+ * then pushes `consent_granted`, which counts the visit already in progress.
  *
  * There is deliberately NO <noscript> iframe. The standard GTM snippet includes one, but
  * it would fire the container for visitors who have no JavaScript — and therefore no way

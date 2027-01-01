@@ -40,6 +40,9 @@ const enabled = Boolean(import.meta.env.PROD && import.meta.env.PUBLIC_GTM_ID);
             try { localStorage.setItem('analytics-consent', choice); } catch (e) {}
             if (choice === 'granted' && typeof window.gtag === 'function') {
               window.gtag('consent', 'update', { analytics_storage: 'granted' });
+              /* Tag Manager checks consent when a trigger fires, and the page-load one has
+                 passed by now. This event is the trigger that counts the visit in progress. */
+              window.dataLayer.push({ event: 'consent_granted' });
             }
             el.hidden = true;
           });
