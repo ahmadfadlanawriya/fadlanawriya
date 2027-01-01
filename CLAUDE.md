@@ -126,7 +126,7 @@ These cost real time to find. None are obvious from reading the code.
 - **The workflow is two jobs for security.** npm packages run only in `build`, which cannot write to
   the repository. Keep `contents: write` in `publish`, and never run npm there. Actions are pinned to
   commits. Astro 7.5 needs Node 22.23.4 or later.
-- **`public/.htaccess` sets the security headers** on Hostinger. `npm run preview` ignores it, so test a
+- **`public/.htaccess` sets the security headers and the 404 page** on Hostinger. `npm run preview` ignores it, so test a
   change behind Apache (`/usr/sbin/httpd` on a Mac, `AllowOverride All`). Its content policy allows
   only this site, GTM and GA4: any other script, font, image or embed is blocked until its host is
   added. GA4 sends hits to `www.google.com/g/collect` as well as its own hosts.
